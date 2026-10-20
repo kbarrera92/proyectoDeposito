@@ -104,6 +104,12 @@ namespace Deposito
 
         private void btneliminardetalle_Click(object sender, EventArgs e)
         {
+            if (dataGridView2.CurrentRow != null && int.Parse(dataGridView2.CurrentRow.Cells[1].Value.ToString()) == Bs_Tonel.PRODUCTO_TONEL)
+            {
+                MessageBox.Show(this, "Los toneles prestados se gestionan desde Préstamo de toneles", "Toneles", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
             int ndetalle = int.Parse(dataGridView2.CurrentRow.Cells[0].Value.ToString());
             int npedido = int.Parse(txtnpedido.Text);
 
@@ -124,6 +130,12 @@ namespace Deposito
         private void btneliminarpedido_Click(object sender, EventArgs e)
         {
             int npedido = int.Parse(txtnpedido.Text);
+            if (Bs_Tonel.tienePrestamos(npedido))
+            {
+                MessageBox.Show("El pedido tiene toneles prestados, no se puede eliminar", "Hubo un error al eliminar el pedido", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
             if (Bs_Pedido.Validapedidocuadrado(npedido))
             {
                 MessageBox.Show("El pedido no se puede eliminar, ya fue cuadrado", "Hubo un error al eliminar el pedido", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -249,6 +261,12 @@ namespace Deposito
 
         private void buttonBorrar_Click(object sender, EventArgs e)
         {
+            if (dataGridView2.CurrentRow != null && int.Parse(dataGridView2.CurrentRow.Cells[1].Value.ToString()) == Bs_Tonel.PRODUCTO_TONEL)
+            {
+                MessageBox.Show(this, "Los toneles prestados se gestionan desde Préstamo de toneles", "Toneles", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
             int npedido = int.Parse(txtnpedido.Text);
             int det = int.Parse(dataGridView2.CurrentRow.Cells[0].Value.ToString());
             int prod = int.Parse(dataGridView2.CurrentRow.Cells[1].Value.ToString());

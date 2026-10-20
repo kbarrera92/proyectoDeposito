@@ -58,5 +58,7 @@ namespace Entidad
         public virtual DbSet<AUTOVENTADETA> AUTOVENTADETA { get; set; }
         public virtual DbSet<BITACORACUADRESDIARIOS> BITACORACUADRESDIARIOS { get; set; }
         public virtual DbSet<PANTALLACLAVE> PANTALLACLAVE { get; set; }
+        public virtual DbSet<PRESTAMOTONEL> PRESTAMOTONEL { get; set; }
+        public virtual DbSet<TONELINVENTARIO> TONELINVENTARIO { get; set; }
     }
 }

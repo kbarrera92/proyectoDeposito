@@ -219,6 +219,12 @@
     <Compile Include="frmSolicitarClave.Designer.cs">
       <DependentUpon>frmSolicitarClave.cs</DependentUpon>
     </Compile>
+    <Compile Include="frmPrestamosToneles.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="frmPrestamosToneles.Designer.cs">
+      <DependentUpon>frmPrestamosToneles.cs</DependentUpon>
+    </Compile>
     <Compile Include="frmConfigClaves.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -804,6 +810,7 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="Custom-Icon-Design-Flatastic-2-Truck.ico" />
+    <None Include="Resources\barrel.png" />
     <None Include="Resources\Hopstarter-Soft-Scraps-Adobe-PDF-Document.16.png" />
     <None Include="Resources\Hopstarter-Soft-Scraps-Adobe-PDF-Document.48.png" />
     <None Include="Resources\Gartoon-Team-Gartoon-Misc-Dialog-Warning-Exclamation-Mark.48.png" />

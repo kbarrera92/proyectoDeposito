@@ -223,6 +223,26 @@
           <Property Name="DESCRIPCION" Type="varchar" MaxLength="100" Nullable="false" />
           <Property Name="TIPOCLAVE" Type="smallint" Nullable="false" />
         </EntityType>
+        <EntityType Name="PRESTAMOTONEL">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="IDPEDIDO" Type="bigint" Nullable="false" />
+          <Property Name="IDCLIENTE" Type="int" Nullable="false" />
+          <Property Name="CANTIDAD" Type="int" Nullable="false" />
+          <Property Name="FECHAPRESTAMO" Type="datetime" Nullable="false" />
+          <Property Name="RECOGIDO" Type="bit" Nullable="false" />
+          <Property Name="FECHARECOGIDO" Type="datetime" />
+          <Property Name="USUARIO" Type="int" />
+        </EntityType>
+        <EntityType Name="TONELINVENTARIO">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="int" Nullable="false" />
+          <Property Name="TOTAL" Type="int" Nullable="false" />
+        </EntityType>
         <EntityType Name="PEDIDO">
           <Key>
             <PropertyRef Name="ID" />
@@ -700,6 +720,8 @@
           <EntitySet Name="MOVIMIENTO" EntityType="Self.MOVIMIENTO" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="NOTAS" EntityType="Self.NOTAS" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="PANTALLACLAVE" EntityType="Self.PANTALLACLAVE" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="PRESTAMOTONEL" EntityType="Self.PRESTAMOTONEL" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="TONELINVENTARIO" EntityType="Self.TONELINVENTARIO" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="PEDIDO" EntityType="Self.PEDIDO" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="PEDIDODETA" EntityType="Self.PEDIDODETA" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="PRODUCTO" EntityType="Self.PRODUCTO" Schema="dbo" store:Type="Tables" />
@@ -1534,6 +1556,8 @@
             <End Role="AUTOVENTADETA" EntitySet="AUTOVENTADETA" />
           </AssociationSet>
           <EntitySet Name="PANTALLACLAVE" EntityType="DEPOSITOModel.PANTALLACLAVE" />
+          <EntitySet Name="PRESTAMOTONEL" EntityType="DEPOSITOModel.PRESTAMOTONEL" />
+          <EntitySet Name="TONELINVENTARIO" EntityType="DEPOSITOModel.TONELINVENTARIO" />
           <EntitySet Name="BITACORACUADRESDIARIOS" EntityType="DEPOSITOModel.BITACORACUADRESDIARIOS" />
           <AssociationSet Name="FK_BitacoraCuadres_Usuario" Association="DEPOSITOModel.FK_BitacoraCuadres_Usuario">
             <End Role="USUARIO" EntitySet="USUARIO" />
@@ -1664,6 +1688,26 @@
           <Property Name="PANTALLA" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="false" />
           <Property Name="DESCRIPCION" Type="String" Nullable="false" MaxLength="100" FixedLength="false" Unicode="false" />
           <Property Name="TIPOCLAVE" Type="Int16" Nullable="false" />
+        </EntityType>
+        <EntityType Name="PRESTAMOTONEL">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="IDPEDIDO" Type="Int64" Nullable="false" />
+          <Property Name="IDCLIENTE" Type="Int32" Nullable="false" />
+          <Property Name="CANTIDAD" Type="Int32" Nullable="false" />
+          <Property Name="FECHAPRESTAMO" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="RECOGIDO" Type="Boolean" Nullable="false" />
+          <Property Name="FECHARECOGIDO" Type="DateTime" Precision="3" />
+          <Property Name="USUARIO" Type="Int32" />
+        </EntityType>
+        <EntityType Name="TONELINVENTARIO">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="Int32" Nullable="false" />
+          <Property Name="TOTAL" Type="Int32" Nullable="false" />
         </EntityType>
         <EntityType Name="BITACORACUADRESDIARIOS">
           <Key>
@@ -2067,6 +2111,28 @@
                 <ScalarProperty Name="TIPOCLAVE" ColumnName="TIPOCLAVE" />
                 <ScalarProperty Name="DESCRIPCION" ColumnName="DESCRIPCION" />
                 <ScalarProperty Name="PANTALLA" ColumnName="PANTALLA" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="PRESTAMOTONEL">
+            <EntityTypeMapping TypeName="DEPOSITOModel.PRESTAMOTONEL">
+              <MappingFragment StoreEntitySet="PRESTAMOTONEL">
+                <ScalarProperty Name="USUARIO" ColumnName="USUARIO" />
+                <ScalarProperty Name="FECHARECOGIDO" ColumnName="FECHARECOGIDO" />
+                <ScalarProperty Name="RECOGIDO" ColumnName="RECOGIDO" />
+                <ScalarProperty Name="FECHAPRESTAMO" ColumnName="FECHAPRESTAMO" />
+                <ScalarProperty Name="CANTIDAD" ColumnName="CANTIDAD" />
+                <ScalarProperty Name="IDCLIENTE" ColumnName="IDCLIENTE" />
+                <ScalarProperty Name="IDPEDIDO" ColumnName="IDPEDIDO" />
+                <ScalarProperty Name="ID" ColumnName="ID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="TONELINVENTARIO">
+            <EntityTypeMapping TypeName="DEPOSITOModel.TONELINVENTARIO">
+              <MappingFragment StoreEntitySet="TONELINVENTARIO">
+                <ScalarProperty Name="TOTAL" ColumnName="TOTAL" />
+                <ScalarProperty Name="ID" ColumnName="ID" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
