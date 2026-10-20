@@ -60,7 +60,7 @@ namespace Negocio
         {
             using (Entidad.DEPOSITOEntities1 db = new Entidad.DEPOSITOEntities1())
             {
-                var consulta1 = db.PRODUCTO.GroupJoin(db.VENTADETA, pro => pro.ID, ven => ven.IDPRODUCTO, (pro, ven) => new
+                var consulta1 = db.PRODUCTO.Where(p => p.ID != Bs_Tonel.PRODUCTO_TONEL).GroupJoin(db.VENTADETA, pro => pro.ID, ven => ven.IDPRODUCTO, (pro, ven) => new
                 {
                     pro,
                     ven

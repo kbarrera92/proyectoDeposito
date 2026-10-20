@@ -15,6 +15,8 @@ namespace Deposito
     {
         DataSet ds = new DataSet();
         decimal costo;
+        private int tonelesVenta;
+        private bool sincronizandoToneles;
         public frmVenta()
         {
             InitializeComponent();
@@ -28,6 +30,7 @@ namespace Deposito
             toolTip1.SetToolTip(btnsalir, "Salir de esta ventana");
             toolTip1.SetToolTip(btnagregar, "Agregar detalle");
             Bs_Producto.llenardgv(dataGridView1);
+            refrescarToneles();
             if (!Bs_Usuario.isAdmin) dataGridView1.Columns["Costo"].Visible = false;
         }
 
@@ -86,6 +89,7 @@ namespace Deposito
                     dataGridView2.Rows.Add(txtcodpro.Text, txtdesc.Text, txtcantidad.Text, string.Format("{0:N2}",decimal.Parse(txtprecio.Text)), txtsubtotal.Text, txtobs.Text, costo);
                     txttotal.Text = string.Format("{0:N2}", calculartotal());
                     limpiardatos();
+                    sincronizarToneles();
                 }
                 else
                 {
@@ -96,6 +100,75 @@ namespace Deposito
             else
             {
                 MessageBox.Show(this, "No hay existencia disponible", "Faltan datos", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void refrescarToneles()
+        {
+            lblToneles.Text = $"Toneles a prestar (disp: {Bs_Tonel.obtenerDisponibles()}):";
+        }
+
+        private static bool esFilaToneles(DataGridViewRow fila)
+        {
+            return fila.Cells[0].Value != null && fila.Cells[0].Value.ToString() == Bs_Tonel.PRODUCTO_TONEL.ToString();
+        }
+
+        /// <summary>
+        /// Mantiene en el detalle una sola línea "TONELES PRESTADOS" (código 0, precio y subtotal 0),
+        /// siempre al final, con la cantidad de nudToneles. Con 0 toneles la línea no existe.
+        /// </summary>
+        private void sincronizarToneles()
+        {
+            if (sincronizandoToneles)
+            {
+                return;
+            }
+
+            sincronizandoToneles = true;
+            try
+            {
+                int cantidad = (int)nudToneles.Value;
+                int disponibles = Bs_Tonel.obtenerDisponibles();
+                lblToneles.Text = $"Toneles a prestar (disp: {disponibles}):";
+
+                if (cantidad > disponibles)
+                {
+                    MessageBox.Show(this, $"Solo hay {Math.Max(0, disponibles)} toneles disponibles", "Toneles", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+                    cantidad = 0;
+                    nudToneles.Value = 0;
+                }
+
+                for (int i = dataGridView2.Rows.Count - 1; i >= 0; i--)
+                {
+                    if (esFilaToneles(dataGridView2.Rows[i]))
+                    {
+                        dataGridView2.Rows.RemoveAt(i);
+                    }
+                }
+
+                if (cantidad > 0)
+                {
+                    dataGridView2.Rows.Add(Bs_Tonel.PRODUCTO_TONEL, Bs_Tonel.DESCRIPCION_TONEL, cantidad, "0.00", "0.00", "", 0);
+                }
+            }
+            finally
+            {
+                sincronizandoToneles = false;
+            }
+        }
+
+        private void nudToneles_ValueChanged(object sender, EventArgs e)
+        {
+            sincronizarToneles();
+        }
+
+        private void nudToneles_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Enter)
+            {
+                e.SuppressKeyPress = true;
+                sincronizarToneles();
+                txtbuscar.Select();
             }
         }
 
@@ -163,7 +236,14 @@ namespace Deposito
             {
                 if (MessageBox.Show(this, "Desea eliminar este detalle?", "Eliminando", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                 {
+                    if (esFilaToneles(dataGridView2.CurrentRow))
+                    {
+                        nudToneles.Value = 0;
+                        return;
+                    }
+
                     dataGridView2.Rows.RemoveAt(dataGridView2.CurrentRow.Index);
+                    txttotal.Text = string.Format("{0:N2}", calculartotal());
                 }
             }
         }
@@ -188,7 +268,8 @@ namespace Deposito
             else
             {
                 errorProvider1.SetError(txtconcepto, "");
-                if (dataGridView2.Rows.Count <= 0)
+                sincronizarToneles();
+                if (dataGridView2.Rows.Cast<DataGridViewRow>().All(esFilaToneles))
                 {
                     errorProvider1.SetError(dataGridView2, "No hay ningun producto para agregar");
                     return;
@@ -198,6 +279,8 @@ namespace Deposito
                     errorProvider1.SetError(dataGridView2, "");
                 }
             }
+
+            tonelesVenta = (int)nudToneles.Value;
 
             Entidad.VENTA venta = new Entidad.VENTA
             {
@@ -218,6 +301,8 @@ namespace Deposito
                 dataGridView2.Rows.Clear();
                 Bs_Producto.llenardgv(dataGridView1);
                 limpiardatos();
+                nudToneles.Value = 0;
+                refrescarToneles();
 
                 frmPrincipal frmpadre = MdiParent as frmPrincipal;
 
@@ -257,6 +342,11 @@ namespace Deposito
                         };
 
                         Bs_Venta.registrardetalles(venta);
+                    }
+
+                    if (tonelesVenta > 0 && !Bs_Tonel.prestarVenta(ultimaventa, txtconcepto.Text.Trim(), tonelesVenta))
+                    {
+                        MessageBox.Show(this, "La venta se registró, pero no se pudieron registrar los toneles prestados.", "Toneles", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     }
 
                     llenarDT();

@@ -15,8 +15,10 @@ namespace Entidad
     public partial class PRESTAMOTONEL
     {
         public int ID { get; set; }
-        public long IDPEDIDO { get; set; }
-        public int IDCLIENTE { get; set; }
+        public Nullable<long> IDPEDIDO { get; set; }
+        public Nullable<int> IDCLIENTE { get; set; }
+        public Nullable<long> IDVENTA { get; set; }
+        public string CONCEPTO { get; set; }
         public int CANTIDAD { get; set; }
         public System.DateTime FECHAPRESTAMO { get; set; }
         public bool RECOGIDO { get; set; }

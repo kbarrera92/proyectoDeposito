@@ -82,7 +82,28 @@ namespace Negocio
         /// <summary>Registra el prestamo de toneles de un pedido. Falla si no hay disponibilidad.</summary>
         public static bool prestar(long idPedido, int idCliente, int cantidad)
         {
-            if (cantidad <= 0)
+            return registrarPrestamo(new PRESTAMOTONEL
+            {
+                IDPEDIDO = idPedido,
+                IDCLIENTE = idCliente,
+                CANTIDAD = cantidad
+            });
+        }
+
+        /// <summary>Registra el prestamo de toneles de una venta (sin cliente, se identifica por el concepto).</summary>
+        public static bool prestarVenta(long idVenta, string concepto, int cantidad)
+        {
+            return registrarPrestamo(new PRESTAMOTONEL
+            {
+                IDVENTA = idVenta,
+                CONCEPTO = concepto,
+                CANTIDAD = cantidad
+            });
+        }
+
+        private static bool registrarPrestamo(PRESTAMOTONEL prestamo)
+        {
+            if (prestamo.CANTIDAD <= 0)
             {
                 return false;
             }
@@ -91,20 +112,15 @@ namespace Negocio
             {
                 using (DEPOSITOEntities1 db = new DEPOSITOEntities1())
                 {
-                    if (cantidad > disponibles(db))
+                    if (prestamo.CANTIDAD > disponibles(db))
                     {
                         return false;
                     }
 
-                    db.PRESTAMOTONEL.Add(new PRESTAMOTONEL
-                    {
-                        IDPEDIDO = idPedido,
-                        IDCLIENTE = idCliente,
-                        CANTIDAD = cantidad,
-                        FECHAPRESTAMO = DateTime.Now,
-                        RECOGIDO = false,
-                        USUARIO = Bs_Usuario.usuarioActual
-                    });
+                    prestamo.FECHAPRESTAMO = DateTime.Now;
+                    prestamo.RECOGIDO = false;
+                    prestamo.USUARIO = Bs_Usuario.usuarioActual;
+                    db.PRESTAMOTONEL.Add(prestamo);
                     db.SaveChanges();
                     return true;
                 }
@@ -140,12 +156,21 @@ namespace Negocio
             }
         }
 
+        public static bool tienePrestamosVenta(long idVenta)
+        {
+            using (DEPOSITOEntities1 db = new DEPOSITOEntities1())
+            {
+                return db.PRESTAMOTONEL.Any(p => p.IDVENTA == idVenta);
+            }
+        }
+
         public static void llenardgv(DataGridView datagrid, int filtro)
         {
             using (DEPOSITOEntities1 db = new DEPOSITOEntities1())
             {
                 var consulta = from p in db.PRESTAMOTONEL
-                               join c in db.CLIENTE on p.IDCLIENTE equals c.ID
+                               join c in db.CLIENTE on p.IDCLIENTE equals c.ID into clientes
+                               from c in clientes.DefaultIfEmpty()
                                select new { p, c };
 
                 if (filtro == FILTRO_PENDIENTES)
@@ -162,8 +187,8 @@ namespace Negocio
                     .Select(x => new
                     {
                         Id = x.p.ID,
-                        Pedido = x.p.IDPEDIDO,
-                        Cliente = x.c.NOMBRE,
+                        Origen = x.p.IDPEDIDO != null ? "Pedido " + x.p.IDPEDIDO : "Venta " + x.p.IDVENTA,
+                        Cliente = x.c != null ? x.c.NOMBRE : x.p.CONCEPTO,
                         Cantidad = x.p.CANTIDAD,
                         FechaPrestamo = x.p.FECHAPRESTAMO,
                         Estado = x.p.RECOGIDO ? "Recogido" : "Pendiente",
