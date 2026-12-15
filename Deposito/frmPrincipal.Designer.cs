@@ -54,6 +54,8 @@
             this.ventasToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.ventasCréditoToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.pedidosToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.cotizacionToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.cotizacionesToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.ajustesToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.reportesToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.resumenToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -248,7 +250,8 @@
             // 
             this.preventaToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.ventaToolStripMenuItem,
-            this.preventaToolStripMenuItem1});
+            this.preventaToolStripMenuItem1,
+            this.cotizacionToolStripMenuItem});
             this.preventaToolStripMenuItem.Name = "preventaToolStripMenuItem";
             this.preventaToolStripMenuItem.Size = new System.Drawing.Size(166, 24);
             this.preventaToolStripMenuItem.Text = "Salidas";
@@ -287,7 +290,8 @@
             this.verSalidasToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.ventasToolStripMenuItem,
             this.ventasCréditoToolStripMenuItem,
-            this.pedidosToolStripMenuItem});
+            this.pedidosToolStripMenuItem,
+            this.cotizacionesToolStripMenuItem});
             this.verSalidasToolStripMenuItem.Name = "verSalidasToolStripMenuItem";
             this.verSalidasToolStripMenuItem.Size = new System.Drawing.Size(166, 24);
             this.verSalidasToolStripMenuItem.Text = "Ver Salidas";
@@ -305,6 +309,20 @@
             this.ventasCréditoToolStripMenuItem.Size = new System.Drawing.Size(180, 24);
             this.ventasCréditoToolStripMenuItem.Text = "Ventas Crédito";
             this.ventasCréditoToolStripMenuItem.Click += new System.EventHandler(this.ventasCréditoToolStripMenuItem_Click);
+            // 
+            // cotizacionToolStripMenuItem
+            // 
+            this.cotizacionToolStripMenuItem.Name = "cotizacionToolStripMenuItem";
+            this.cotizacionToolStripMenuItem.Size = new System.Drawing.Size(133, 24);
+            this.cotizacionToolStripMenuItem.Text = "Cotización";
+            this.cotizacionToolStripMenuItem.Click += new System.EventHandler(this.cotizacionToolStripMenuItem_Click);
+            // 
+            // cotizacionesToolStripMenuItem
+            // 
+            this.cotizacionesToolStripMenuItem.Name = "cotizacionesToolStripMenuItem";
+            this.cotizacionesToolStripMenuItem.Size = new System.Drawing.Size(180, 24);
+            this.cotizacionesToolStripMenuItem.Text = "Cotizaciones";
+            this.cotizacionesToolStripMenuItem.Click += new System.EventHandler(this.cotizacionesToolStripMenuItem_Click);
             // 
             // pedidosToolStripMenuItem
             // 
@@ -841,6 +859,8 @@
         private System.Windows.Forms.ToolStripMenuItem comprasToolStripMenuItem2;
         private System.Windows.Forms.ToolStripMenuItem ventasToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem pedidosToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem cotizacionToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem cotizacionesToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem ajustesToolStripMenuItem;
         public System.Windows.Forms.ToolStripButton toolStripButton1;
         private System.Windows.Forms.ToolStripSeparator toolStripSeparator7;

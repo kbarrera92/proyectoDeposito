@@ -215,6 +215,34 @@
           <Property Name="FECHA" Type="date" />
           <Property Name="CUERPO" Type="varchar(max)" />
         </EntityType>
+        <EntityType Name="COTIZACION">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="FECHA" Type="datetime" Nullable="false" />
+          <Property Name="CLIENTE" Type="nvarchar" MaxLength="150" Nullable="false" />
+          <Property Name="USUARIO" Type="int" />
+          <Property Name="TOTAL" Type="decimal" Precision="18" Scale="2" Nullable="false" />
+          <Property Name="OBSERVACIONES" Type="nvarchar" MaxLength="300" />
+          <Property Name="ELIMINADO" Type="bit" Nullable="false" />
+          <Property Name="FECHAELIMINADO" Type="datetime" />
+          <Property Name="USUARIOELIMINO" Type="int" />
+        </EntityType>
+        <EntityType Name="COTIZACIONDETA">
+          <Key>
+            <PropertyRef Name="IDCOTIZACION" />
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="IDCOTIZACION" Type="bigint" Nullable="false" />
+          <Property Name="ID" Type="int" Nullable="false" />
+          <Property Name="IDPRODUCTO" Type="int" />
+          <Property Name="DESCRIPCION" Type="nvarchar" MaxLength="200" Nullable="false" />
+          <Property Name="CANTIDAD" Type="decimal" Precision="18" Scale="2" Nullable="false" />
+          <Property Name="PRECIO" Type="decimal" Precision="18" Scale="2" Nullable="false" />
+          <Property Name="SUBTOTAL" Type="decimal" Precision="18" Scale="2" Nullable="false" />
+          <Property Name="DETALLESAB" Type="nvarchar" MaxLength="300" />
+        </EntityType>
         <EntityType Name="PANTALLACLAVE">
           <Key>
             <PropertyRef Name="PANTALLA" />
@@ -724,6 +752,8 @@
           <EntitySet Name="HISTORIALENVASE" EntityType="Self.HISTORIALENVASE" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="MOVIMIENTO" EntityType="Self.MOVIMIENTO" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="NOTAS" EntityType="Self.NOTAS" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="COTIZACION" EntityType="Self.COTIZACION" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="COTIZACIONDETA" EntityType="Self.COTIZACIONDETA" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="PANTALLACLAVE" EntityType="Self.PANTALLACLAVE" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="PRESTAMOTONEL" EntityType="Self.PRESTAMOTONEL" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="TONELINVENTARIO" EntityType="Self.TONELINVENTARIO" Schema="dbo" store:Type="Tables" />
@@ -1563,6 +1593,8 @@
             <End Role="PRODUCTO" EntitySet="PRODUCTO" />
             <End Role="AUTOVENTADETA" EntitySet="AUTOVENTADETA" />
           </AssociationSet>
+          <EntitySet Name="COTIZACION" EntityType="DEPOSITOModel.COTIZACION" />
+          <EntitySet Name="COTIZACIONDETA" EntityType="DEPOSITOModel.COTIZACIONDETA" />
           <EntitySet Name="PANTALLACLAVE" EntityType="DEPOSITOModel.PANTALLACLAVE" />
           <EntitySet Name="PRESTAMOTONEL" EntityType="DEPOSITOModel.PRESTAMOTONEL" />
           <EntitySet Name="TONELINVENTARIO" EntityType="DEPOSITOModel.TONELINVENTARIO" />
@@ -1689,6 +1721,34 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <EntityType Name="COTIZACION">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="FECHA" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="CLIENTE" Type="String" Nullable="false" MaxLength="150" FixedLength="false" Unicode="true" />
+          <Property Name="USUARIO" Type="Int32" />
+          <Property Name="TOTAL" Type="Decimal" Nullable="false" Precision="18" Scale="2" />
+          <Property Name="OBSERVACIONES" Type="String" MaxLength="300" FixedLength="false" Unicode="true" />
+          <Property Name="ELIMINADO" Type="Boolean" Nullable="false" />
+          <Property Name="FECHAELIMINADO" Type="DateTime" Precision="3" />
+          <Property Name="USUARIOELIMINO" Type="Int32" />
+        </EntityType>
+        <EntityType Name="COTIZACIONDETA">
+          <Key>
+            <PropertyRef Name="IDCOTIZACION" />
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="IDCOTIZACION" Type="Int64" Nullable="false" />
+          <Property Name="ID" Type="Int32" Nullable="false" />
+          <Property Name="IDPRODUCTO" Type="Int32" />
+          <Property Name="DESCRIPCION" Type="String" Nullable="false" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="CANTIDAD" Type="Decimal" Nullable="false" Precision="18" Scale="2" />
+          <Property Name="PRECIO" Type="Decimal" Nullable="false" Precision="18" Scale="2" />
+          <Property Name="SUBTOTAL" Type="Decimal" Nullable="false" Precision="18" Scale="2" />
+          <Property Name="DETALLESAB" Type="String" MaxLength="300" FixedLength="false" Unicode="true" />
+        </EntityType>
         <EntityType Name="PANTALLACLAVE">
           <Key>
             <PropertyRef Name="PANTALLA" />
@@ -2115,6 +2175,35 @@
                 <ScalarProperty Name="IDPRODUCTO" ColumnName="IDPRODUCTO" />
                 <ScalarProperty Name="IDAUTOVENTA" ColumnName="IDAUTOVENTA" />
                 <ScalarProperty Name="ID" ColumnName="ID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="COTIZACION">
+            <EntityTypeMapping TypeName="DEPOSITOModel.COTIZACION">
+              <MappingFragment StoreEntitySet="COTIZACION">
+                <ScalarProperty Name="USUARIOELIMINO" ColumnName="USUARIOELIMINO" />
+                <ScalarProperty Name="FECHAELIMINADO" ColumnName="FECHAELIMINADO" />
+                <ScalarProperty Name="ELIMINADO" ColumnName="ELIMINADO" />
+                <ScalarProperty Name="OBSERVACIONES" ColumnName="OBSERVACIONES" />
+                <ScalarProperty Name="TOTAL" ColumnName="TOTAL" />
+                <ScalarProperty Name="USUARIO" ColumnName="USUARIO" />
+                <ScalarProperty Name="CLIENTE" ColumnName="CLIENTE" />
+                <ScalarProperty Name="FECHA" ColumnName="FECHA" />
+                <ScalarProperty Name="ID" ColumnName="ID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="COTIZACIONDETA">
+            <EntityTypeMapping TypeName="DEPOSITOModel.COTIZACIONDETA">
+              <MappingFragment StoreEntitySet="COTIZACIONDETA">
+                <ScalarProperty Name="DETALLESAB" ColumnName="DETALLESAB" />
+                <ScalarProperty Name="SUBTOTAL" ColumnName="SUBTOTAL" />
+                <ScalarProperty Name="PRECIO" ColumnName="PRECIO" />
+                <ScalarProperty Name="CANTIDAD" ColumnName="CANTIDAD" />
+                <ScalarProperty Name="DESCRIPCION" ColumnName="DESCRIPCION" />
+                <ScalarProperty Name="IDPRODUCTO" ColumnName="IDPRODUCTO" />
+                <ScalarProperty Name="ID" ColumnName="ID" />
+                <ScalarProperty Name="IDCOTIZACION" ColumnName="IDCOTIZACION" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
