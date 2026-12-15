@@ -255,6 +255,9 @@
           <Property Name="USUARIO" Type="int" />
           <Property Name="TOTAL" Type="decimal" Precision="18" Scale="2" />
           <Property Name="REPCOBRO" Type="int" />
+          <Property Name="ELIMINADO" Type="bit" Nullable="false" />
+          <Property Name="FECHAELIMINADO" Type="datetime" />
+          <Property Name="USUARIOELIMINO" Type="int" />
         </EntityType>
         <EntityType Name="PEDIDODETA">
           <Key>
@@ -1037,6 +1040,9 @@
           <Property Name="USUARIO" Type="Int32" />
           <Property Name="TOTAL" Type="Decimal" Precision="18" Scale="2" />
           <Property Name="REPCOBRO" Type="Int32" />
+          <Property Name="ELIMINADO" Type="Boolean" Nullable="false" />
+          <Property Name="FECHAELIMINADO" Type="DateTime" Precision="3" />
+          <Property Name="USUARIOELIMINO" Type="Int32" />
           <NavigationProperty Name="REPARTIDOR" Relationship="Self.FK_PEDIDO_REPARTIDOR" FromRole="PEDIDO" ToRole="REPARTIDOR" />
           <NavigationProperty Name="USUARIO1" Relationship="Self.FK_PEDIDO_USUARIO" FromRole="PEDIDO" ToRole="USUARIO" />
           <NavigationProperty Name="PEDIDODETA" Relationship="Self.FK_PEDIDODETA_PEDIDO" FromRole="PEDIDO" ToRole="PEDIDODETA" />
@@ -1924,6 +1930,9 @@
                 <ScalarProperty Name="USUARIO" ColumnName="USUARIO" />
                 <ScalarProperty Name="TOTAL" ColumnName="TOTAL" />
                 <ScalarProperty Name="REPCOBRO" ColumnName="REPCOBRO" />
+                <ScalarProperty Name="ELIMINADO" ColumnName="ELIMINADO" />
+                <ScalarProperty Name="FECHAELIMINADO" ColumnName="FECHAELIMINADO" />
+                <ScalarProperty Name="USUARIOELIMINO" ColumnName="USUARIOELIMINO" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

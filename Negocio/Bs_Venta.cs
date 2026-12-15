@@ -424,28 +424,6 @@ namespace Negocio
             return resp;
         }
 
-        public static bool registrarpedido(PEDIDO venta)
-        {
-            bool estado = false;
-            using (DEPOSITOEntities1 db = new DEPOSITOEntities1())
-            {
-                try
-                {
-                    db.PEDIDO.Add(venta);
-                    db.SaveChanges();
-                    estado = true;
-                }
-                catch (Exception)
-                {
-
-
-                }
-
-            }
-            return estado;
-
-        }
-
         public static void registrardetalles(VENTADETA ventadeta)
         {
             using (DEPOSITOEntities1 db = new DEPOSITOEntities1())
@@ -562,23 +540,6 @@ namespace Negocio
 
                     throw;
                 }
-            }
-        }
-
-        public static void registrardetallespedido(PEDIDODETA ventadeta)
-        {
-            using (DEPOSITOEntities1 db = new DEPOSITOEntities1())
-            {
-                try
-                {
-                    db.PEDIDODETA.Add(ventadeta);
-                    db.SaveChanges();
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show(ex.Message);
-                }
-
             }
         }
 

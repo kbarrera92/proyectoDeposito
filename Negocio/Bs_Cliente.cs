@@ -405,7 +405,7 @@ namespace Negocio
                 var consultapedido = db.PEDIDO
                                        .Join(db.PEDIDODETA, ped => ped.ID, peddeta => peddeta.IDPEDIDO, (ped, peddeta) => new { ped, peddeta })
                                        .Join(db.PRODUCTO, x => x.peddeta.IDPRODUCTO, prod => prod.ID, (x, prod) => new { x, prod })
-                                       .Where(n => n.x.ped.FECHA >= ini.Date && n.x.ped.FECHA <= fin.Date && n.x.ped.CLIENTE == cliente)
+                                       .Where(n => !n.x.ped.ELIMINADO && n.x.ped.FECHA >= ini.Date && n.x.ped.FECHA <= fin.Date && n.x.ped.CLIENTE == cliente)
                                        .Select(m => new ListaPedidos
                                        {
                                            FECHA = m.x.ped.FECHA.Value,

@@ -153,12 +153,6 @@
     <Compile Include="frmAgregarAV.Designer.cs">
       <DependentUpon>frmAgregarAV.cs</DependentUpon>
     </Compile>
-    <Compile Include="frmAgregarDetallePedido.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="frmAgregarDetallePedido.Designer.cs">
-      <DependentUpon>frmAgregarDetallePedido.cs</DependentUpon>
-    </Compile>
     <Compile Include="frmAgregarEnvase.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -510,9 +504,6 @@
     </EmbeddedResource>
     <EmbeddedResource Include="frmAgregarAV.resx">
       <DependentUpon>frmAgregarAV.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="frmAgregarDetallePedido.resx">
-      <DependentUpon>frmAgregarDetallePedido.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="frmAgregarEnvase.resx">
       <DependentUpon>frmAgregarEnvase.cs</DependentUpon>

@@ -152,7 +152,7 @@ namespace Negocio
         {
             using (DEPOSITOEntities1 db = new DEPOSITOEntities1())
             {
-                return db.PRESTAMOTONEL.Any(p => p.IDPEDIDO == idPedido);
+                return db.PRESTAMOTONEL.Any(p => p.IDPEDIDO == idPedido && p.FECHARECOGIDO == null);
             }
         }
 

@@ -4,14 +4,11 @@ using Entidad;
 using System.Windows.Forms;
 using System.Data.Entity;
 using System.Data;
-using System.Data.SqlClient;
 
 namespace Negocio
 {
     public class Bs_Pedido
     {
-        public static int iddetallepedido { get; set; }
-        public static int idpedido { get; set; }
         public static bool crearAbono(ABONOASALDO abono)
         {
             bool status = false;
@@ -77,6 +74,7 @@ namespace Negocio
                 var lst = from pedido in db.PEDIDO
                           join cliente in db.CLIENTE
                           on pedido.CLIENTE equals cliente.ID
+                          where !pedido.ELIMINADO
                           select new
                           {
                               Id = pedido.ID,
@@ -102,7 +100,7 @@ namespace Negocio
                           on pedido.REPCOBRO equals rep.ID
                           join bit in db.BIT_ABONOSYSALDOS
                           on pedido.ID equals bit.PEDIDO
-                          where pedido.FECHA == fecha && rep.ID == repar
+                          where pedido.FECHA == fecha && rep.ID == repar && !pedido.ELIMINADO
                           select new
                           {
                               Id = pedido.ID,
@@ -125,7 +123,7 @@ namespace Negocio
                 var lst = from pedido in db.PEDIDO
                           join cliente in db.CLIENTE
                           on pedido.CLIENTE equals cliente.ID
-                          where cliente.NOMBRE.Contains(nombre)
+                          where cliente.NOMBRE.Contains(nombre) && !pedido.ELIMINADO
                           select new
                           {
                               Id = pedido.ID,
@@ -164,100 +162,6 @@ namespace Negocio
             }
         }
 
-        //Actualizar pedido
-        public static void actualizarDetallePedido(int id, int pedido, int cant, decimal precio, decimal subtotal)
-        {
-            using (DEPOSITOEntities1 db = new DEPOSITOEntities1())
-            {
-                var consulta = from deta in db.PEDIDODETA
-                               where deta.ID.Equals(id) && deta.IDPEDIDO.Equals(pedido)
-                               select deta;
-
-                foreach (var item in consulta)
-                {
-                    item.CANTIDAD = cant;
-                    item.PRECIO = precio;
-                    item.SUBTOTAL = subtotal;
-                }
-
-                db.SaveChanges();
-                MessageBox.Show("Registro actualizado correctamente", "Actualizado", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            }
-        }
-
-        public static void borrardetalle(int id, int pedido)
-        {
-            using (DEPOSITOEntities1 db = new DEPOSITOEntities1())
-            {
-                var consulta = (from det in db.PEDIDODETA
-                                where det.ID.Equals(id) && det.IDPEDIDO.Equals(pedido)
-                                select det).ToList();
-
-                foreach (var item in consulta)
-                {
-                    db.PEDIDODETA.Remove(item);
-                }
-
-                db.SaveChanges();
-            }
-        }
-
-        public static void borrarpedido(int pedido)
-        {
-            try
-            {
-                using (DEPOSITOEntities1 db = new DEPOSITOEntities1())
-                {
-                    var consulta = (from ped in db.PEDIDO
-                                    where ped.ID.Equals(pedido)
-                                    select ped).ToList();
-
-                    foreach (var item in consulta)
-                    {
-                        db.PEDIDO.Remove(item);
-                    }
-
-                    db.SaveChanges();
-                    MessageBox.Show("Se elimino el pedido", "Eliminado", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                }
-            }
-            catch (Exception e)
-            {
-                MessageBox.Show("Error: " + e.Message, "Algo salio mal", MessageBoxButtons.OK, MessageBoxIcon.Error);
-
-            }
-
-        }
-
-        public static bool BorrarDetallePedidoIndividual(int nped, int deta, int produc, decimal cantidad)
-        {
-            var resp = false;
-            int npedido = nped;
-            int det = deta;
-            int prod = produc;
-            var cant = cantidad;
-            DataTable dt = new DataTable();
-            SqlConnection myConn = new SqlConnection(Utils.ConsultaParametro("CS"));
-            myConn.Open();
-            SqlCommand myCmd = new SqlCommand("sp_borrarDetallePedido", myConn);
-            myCmd.CommandType = CommandType.StoredProcedure;
-            myCmd.Parameters.AddWithValue("IDDET", det);
-            myCmd.Parameters.AddWithValue("IDPED", npedido);
-
-            try
-            {
-                myCmd.ExecuteNonQuery();
-                resp = true;
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Hubo un error al eliminar el detalle del pedido", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-
-            return resp;
-
-        }
-
         public static bool Validapedidocuadrado(int pedido)
         {
             bool resp = false;
@@ -279,35 +183,141 @@ namespace Negocio
             return resp;
         }
 
-        public static bool borrardetallepedido(int pedido)
+        private static void moverStock(DEPOSITOEntities1 db, int? idProducto, decimal cantidad)
         {
-            bool resp = false;
+            // El producto de toneles es ficticio: no tiene stock.
+            if (idProducto == null || idProducto == Bs_Tonel.PRODUCTO_TONEL || cantidad == 0)
+            {
+                return;
+            }
+
+            db.Database.ExecuteSqlCommand(
+                "UPDATE PRODUCTO SET EXISTENCIA = ISNULL(EXISTENCIA, 0) + @p0 WHERE ID = @p1",
+                cantidad, idProducto.Value);
+        }
+
+        private static void moverSaldo(DEPOSITOEntities1 db, int? idCliente, decimal importe)
+        {
+            if (idCliente == null || importe == 0)
+            {
+                return;
+            }
+
+            db.Database.ExecuteSqlCommand(
+                "UPDATE CLIENTE SET SALDO = ISNULL(SALDO, 0) + @p0 WHERE ID = @p1",
+                importe, idCliente.Value);
+        }
+
+        /// <summary>
+        /// Registra el pedido con sus detalles en una sola transaccion: descuenta el stock
+        /// y carga el total al saldo del cliente. Devuelve el ID del pedido. Lanza excepcion si falla.
+        /// </summary>
+        public static long registrarPedido(PEDIDO pedido, System.Collections.Generic.List<PEDIDODETA> detalles)
+        {
+            using (DEPOSITOEntities1 db = new DEPOSITOEntities1())
+            using (var tx = db.Database.BeginTransaction())
+            {
+                db.PEDIDO.Add(pedido);
+                db.SaveChanges();
+
+                int numero = 1;
+                foreach (PEDIDODETA detalle in detalles)
+                {
+                    detalle.ID = numero++;
+                    detalle.IDPEDIDO = pedido.ID;
+                    db.PEDIDODETA.Add(detalle);
+                    moverStock(db, detalle.IDPRODUCTO, -(detalle.CANTIDAD ?? 0m));
+                }
+                db.SaveChanges();
+
+                if (pedido.CLIENTE != null)
+                {
+                    db.Database.ExecuteSqlCommand(
+                        "UPDATE CLIENTE SET SALDOANTERIOR = SALDO, SALDO = ISNULL(SALDO, 0) + @p0 WHERE ID = @p1",
+                        pedido.TOTAL ?? 0m, pedido.CLIENTE.Value);
+                }
+
+                tx.Commit();
+                return pedido.ID;
+            }
+        }
+
+        /// <summary>Borra un detalle del pedido: regresa el stock, recalcula el total del pedido y descuenta el subtotal del saldo.</summary>
+        public static bool eliminarDetalle(int idDetalle, long idPedido)
+        {
             try
             {
                 using (DEPOSITOEntities1 db = new DEPOSITOEntities1())
+                using (var tx = db.Database.BeginTransaction())
                 {
-                    var consulta = (from ped in db.PEDIDODETA
-                                    where ped.IDPEDIDO.Equals(pedido)
-                                    select ped).ToList();
-
-                    foreach (var item in consulta)
+                    PEDIDODETA detalle = db.PEDIDODETA.FirstOrDefault(d => d.ID == idDetalle && d.IDPEDIDO == idPedido);
+                    PEDIDO pedido = db.PEDIDO.FirstOrDefault(p => p.ID == idPedido && !p.ELIMINADO);
+                    if (detalle == null || pedido == null)
                     {
-                        if (BorrarDetallePedidoIndividual(pedido, item.ID,
-                            item.IDPRODUCTO.GetValueOrDefault(), item.CANTIDAD.GetValueOrDefault()))
-                        {
-                            resp = true;
-                        }
+                        return false;
                     }
-                    //db.SaveChanges();
 
+                    moverStock(db, detalle.IDPRODUCTO, detalle.CANTIDAD ?? 0m);
+                    moverSaldo(db, pedido.CLIENTE, -(detalle.SUBTOTAL ?? 0m));
+
+                    db.PEDIDODETA.Remove(detalle);
+                    db.SaveChanges();
+
+                    db.Database.ExecuteSqlCommand(
+                        "UPDATE PEDIDO SET TOTAL = (SELECT ISNULL(SUM(SUBTOTAL), 0) FROM PEDIDODETA WHERE IDPEDIDO = @p0) WHERE ID = @p0",
+                        idPedido);
+
+                    tx.Commit();
+                    return true;
                 }
             }
             catch (Exception e)
             {
-                resp = false;
-
+                MessageBox.Show("Error: " + e.Message, "Algo salio mal", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
             }
-            return resp;
+        }
+
+        /// <summary>
+        /// Soft delete: marca el pedido como eliminado, regresa el stock y descuenta del saldo del cliente,
+        /// todo en una transaccion. Los detalles se conservan como historial.
+        /// </summary>
+        public static bool eliminarPedido(long idPedido)
+        {
+            try
+            {
+                using (DEPOSITOEntities1 db = new DEPOSITOEntities1())
+                using (var tx = db.Database.BeginTransaction())
+                {
+                    PEDIDO pedido = db.PEDIDO.FirstOrDefault(p => p.ID == idPedido && !p.ELIMINADO);
+                    if (pedido == null)
+                    {
+                        return false;
+                    }
+
+                    var detalles = db.PEDIDODETA.Where(d => d.IDPEDIDO == idPedido).ToList();
+
+                    foreach (var grupo in detalles.GroupBy(d => d.IDPRODUCTO))
+                    {
+                        moverStock(db, grupo.Key, grupo.Sum(d => d.CANTIDAD ?? 0m));
+                    }
+
+                    moverSaldo(db, pedido.CLIENTE, -detalles.Sum(d => d.SUBTOTAL ?? 0m));
+
+                    pedido.ELIMINADO = true;
+                    pedido.FECHAELIMINADO = DateTime.Now;
+                    pedido.USUARIOELIMINO = Bs_Usuario.usuarioActual;
+                    db.SaveChanges();
+
+                    tx.Commit();
+                    return true;
+                }
+            }
+            catch (Exception e)
+            {
+                MessageBox.Show("Error: " + e.Message, "Algo salio mal", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
         }
 
         //Obtener total de PEDIDOS
@@ -319,7 +329,7 @@ namespace Negocio
             {
                 using (DEPOSITOEntities1 db = new DEPOSITOEntities1())
                 {
-                    var consulta = db.PEDIDO.Where(x => DbFunctions.TruncateTime(x.FECHA) == hoy).Sum(x => x.TOTAL);
+                    var consulta = db.PEDIDO.Where(x => !x.ELIMINADO && DbFunctions.TruncateTime(x.FECHA) == hoy).Sum(x => x.TOTAL);
                     total = Convert.ToDecimal(consulta);
                 }
 
@@ -343,7 +353,7 @@ namespace Negocio
                 using (DEPOSITOEntities1 db = new DEPOSITOEntities1())
                 {
                     var consulta = db.PEDIDO
-                        .Where(x => DbFunctions.TruncateTime(x.FECHA) >= ini && DbFunctions.TruncateTime(x.FECHA) <= fin)
+                        .Where(x => !x.ELIMINADO && DbFunctions.TruncateTime(x.FECHA) >= ini && DbFunctions.TruncateTime(x.FECHA) <= fin)
                         .Sum(x => x.TOTAL) ?? 0m;
                     total = consulta;
                 }
@@ -418,11 +428,12 @@ namespace Negocio
 
                 if (abono.PEDIDO.HasValue)
                 {
-                    bool existe = db.PEDIDO.Any(p => p.ID == abono.PEDIDO.Value);
+                    bool existe = db.PEDIDO.Any(p => p.ID == abono.PEDIDO.Value && !p.ELIMINADO);
                     if (existe) return abono.PEDIDO.Value;
                 }
 
                 var pedido = db.PEDIDO.FirstOrDefault(p =>
+                    !p.ELIMINADO &&
                     p.CLIENTE == abono.IDCLUENTE &&
                     p.FECHA == abono.FECHA &&
                     p.TOTAL == abono.TOTAL);
