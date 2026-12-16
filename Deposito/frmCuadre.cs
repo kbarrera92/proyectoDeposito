@@ -56,6 +56,23 @@ namespace Deposito
             }
         }
 
+        private void dataGridView1_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
+        {
+            // columnas 6 y 7 (cobrado / check) son editables: no abrir detalle
+            if (e.RowIndex < 0 || e.ColumnIndex == 6 || e.ColumnIndex == 7) return;
+
+            var row = dataGridView1.Rows[e.RowIndex];
+            if (row.Cells[0].Value == null || row.Cells[4].Value == null) return;
+
+            long id = Convert.ToInt64(row.Cells[0].Value);
+            bool esVenta = row.Cells[4].Value.ToString().Equals("VENTA");
+
+            using (FormDetallePedido frm = new FormDetallePedido(id, esVenta))
+            {
+                frm.ShowDialog();
+            }
+        }
+
         private decimal calculartotal()
         {
             decimal total = 0.00m;
