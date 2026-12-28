@@ -53,6 +53,7 @@
             this.txttotalreal = new System.Windows.Forms.TextBox();
             this.panel17 = new System.Windows.Forms.Panel();
             this.lbltotalabonos = new System.Windows.Forms.Label();
+            this.lnkDetalleAbonosSaldo = new System.Windows.Forms.LinkLabel();
             this.label3 = new System.Windows.Forms.Label();
             this.label37 = new System.Windows.Forms.Label();
             this.txttotalsalidas = new System.Windows.Forms.TextBox();
@@ -363,6 +364,7 @@
             // 
             this.panel17.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(248)))), ((int)(((byte)(250)))), ((int)(((byte)(252)))));
             this.panel17.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.panel17.Controls.Add(this.lnkDetalleAbonosSaldo);
             this.panel17.Controls.Add(this.lbltotalabonos);
             this.panel17.Controls.Add(this.label3);
             this.panel17.Location = new System.Drawing.Point(12, 309);
@@ -370,6 +372,21 @@
             this.panel17.Size = new System.Drawing.Size(315, 65);
             this.panel17.TabIndex = 18;
             // 
+            // lnkDetalleAbonosSaldo
+            //
+            this.lnkDetalleAbonosSaldo.ActiveLinkColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(111)))), ((int)(((byte)(98)))));
+            this.lnkDetalleAbonosSaldo.AutoSize = true;
+            this.lnkDetalleAbonosSaldo.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lnkDetalleAbonosSaldo.LinkBehavior = System.Windows.Forms.LinkBehavior.HoverUnderline;
+            this.lnkDetalleAbonosSaldo.LinkColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(111)))), ((int)(((byte)(98)))));
+            this.lnkDetalleAbonosSaldo.Location = new System.Drawing.Point(236, 8);
+            this.lnkDetalleAbonosSaldo.Name = "lnkDetalleAbonosSaldo";
+            this.lnkDetalleAbonosSaldo.Size = new System.Drawing.Size(65, 13);
+            this.lnkDetalleAbonosSaldo.TabIndex = 4;
+            this.lnkDetalleAbonosSaldo.TabStop = true;
+            this.lnkDetalleAbonosSaldo.Text = "Ver detalle";
+            this.lnkDetalleAbonosSaldo.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.lnkDetalleAbonosSaldo_LinkClicked);
+            //
             // lbltotalabonos
             // 
             this.lbltotalabonos.AutoSize = true;
@@ -673,6 +690,7 @@
         private System.Windows.Forms.TextBox txtefectivo;
         private System.Windows.Forms.Panel panel17;
         private System.Windows.Forms.Label lbltotalabonos;
+        private System.Windows.Forms.LinkLabel lnkDetalleAbonosSaldo;
         private System.Windows.Forms.Label label3;
         private System.Windows.Forms.Label label2;
         private System.Windows.Forms.TextBox txttotalreal;

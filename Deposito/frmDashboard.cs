@@ -10,7 +10,7 @@ namespace Deposito
 {
     public partial class frmDashboard : Form
     {
-        // Rango del total mostrado en la tarjeta ABONOS CXP (para el detalle)
+        // Rango de los totales mostrados en las tarjetas (para el detalle de ABONOS CXP y ABONOS A SALDO)
         private DateTime _iniConsulta = DateTime.Today;
         private DateTime _finConsulta = DateTime.Today;
 
@@ -64,6 +64,14 @@ namespace Deposito
         private void lnkDetalleAbonosCxp_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
             using (var frm = new frmDetalleAbonosCxP(_iniConsulta, _finConsulta))
+            {
+                frm.ShowDialog(this);
+            }
+        }
+
+        private void lnkDetalleAbonosSaldo_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
+        {
+            using (var frm = new frmDetalleAbonosSaldo(_iniConsulta, _finConsulta))
             {
                 frm.ShowDialog(this);
             }

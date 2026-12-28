@@ -419,6 +419,37 @@ namespace Negocio
             return total;
         }
 
+        //Detalle de los abonos que conforman el total de gettotalxfechasabonos (mismo filtro)
+        public static System.Collections.Generic.List<Negocio.DTOs.AbonoSaldoDTO> obtenerAbonosSaldo(DateTime ini, DateTime fin)
+        {
+            using (DEPOSITOEntities1 db = new DEPOSITOEntities1())
+            {
+                var filas = (from a in db.ABONOASALDO
+                             where DbFunctions.TruncateTime(a.FECHA) >= ini
+                                   && DbFunctions.TruncateTime(a.FECHA) <= fin
+                             join c in db.CLIENTE on a.CLIENTE equals (int?)c.ID into cj
+                             from cli in cj.DefaultIfEmpty()
+                             orderby a.FECHA, a.ID
+                             select new
+                             {
+                                 a.ID,
+                                 a.FECHA,
+                                 a.CLIENTE,
+                                 Nombre = cli.NOMBRE,
+                                 a.IMPORTE
+                             }).ToList();
+
+                return filas.Select(f => new Negocio.DTOs.AbonoSaldoDTO
+                {
+                    IdAbono = f.ID,
+                    Fecha = f.FECHA,
+                    IdCliente = f.CLIENTE,
+                    Cliente = f.Nombre ?? string.Empty,
+                    Importe = f.IMPORTE ?? 0m
+                }).ToList();
+            }
+        }
+
         public static long? ObtenerIdPedido(int idAbono)
         {
             using (DEPOSITOEntities1 db = new DEPOSITOEntities1())
