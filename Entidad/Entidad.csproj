@@ -66,6 +66,7 @@
     <Compile Include="COTIZACIONDETA.cs" />
     <Compile Include="PANTALLACLAVE.cs" />
     <Compile Include="PRESTAMOTONEL.cs" />
+    <Compile Include="VENTASCREDITOABONO.cs" />
     <Compile Include="TONELINVENTARIO.cs" />
     <Compile Include="BITACORACUADRESDIARIOS.cs">
       <DependentUpon>ModelDeposito.tt</DependentUpon>

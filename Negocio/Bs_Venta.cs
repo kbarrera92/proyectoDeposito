@@ -22,8 +22,12 @@ namespace Negocio
             {
                 using (DEPOSITOEntities1 db = new DEPOSITOEntities1())
                 {
-                    var consulta = db.VENTASCREDITO.Where(x => x.COBRADA == null).Sum(x => x.TOTAL);
-                    total = Convert.ToDecimal(consulta);
+                    var pendientes = db.VENTASCREDITO.Where(x => x.COBRADA != true);
+                    var totalVentas = pendientes.Sum(x => (decimal?)x.TOTAL) ?? 0m;
+                    var totalAbonos = db.VENTASCREDITOABONO
+                        .Where(a => pendientes.Any(v => v.ID == a.IDVENTACREDITO))
+                        .Sum(a => (decimal?)a.IMPORTE) ?? 0m;
+                    total = totalVentas - totalAbonos;
                 }
 
 
@@ -45,8 +49,9 @@ namespace Negocio
             {
                 using (DEPOSITOEntities1 db = new DEPOSITOEntities1())
                 {
-                    var consulta = db.VENTASCREDITO.Where(x => x.COBRADA != null && x.FECHACOBRO == fecha).Sum(x => x.TOTAL);
-                    total = Convert.ToDecimal(consulta);
+                    var dia = fecha.Date;
+                    var consulta = db.VENTASCREDITOABONO.Where(x => x.FECHA == dia).Sum(x => (decimal?)x.IMPORTE);
+                    total = consulta ?? 0m;
                 }
 
 
@@ -69,8 +74,10 @@ namespace Negocio
             {
                 using (DEPOSITOEntities1 db = new DEPOSITOEntities1())
                 {
-                    var consulta = db.VENTASCREDITO.Where(x => x.COBRADA != null && x.FECHACOBRO >= fechai && x.FECHACOBRO <= fechaf).Sum(x => x.TOTAL);
-                    total = Convert.ToDecimal(consulta);
+                    var ini = fechai.Date;
+                    var fin = fechaf.Date;
+                    var consulta = db.VENTASCREDITOABONO.Where(x => x.FECHA >= ini && x.FECHA <= fin).Sum(x => (decimal?)x.IMPORTE);
+                    total = consulta ?? 0m;
                 }
 
 
@@ -84,30 +91,61 @@ namespace Negocio
             return total;
         }
 
-        public static void verventascredito(DataGridView dgv)
+        //Ventas al crédito: todas las pendientes y, opcionalmente, las cobradas cuyo cobro cae en el rango
+        public static List<Negocio.DTOs.VentaCreditoDTO> obtenerventascredito(bool incluirCobradas, DateTime desde, DateTime hasta)
         {
             using (DEPOSITOEntities1 db = new DEPOSITOEntities1())
             {
-                var consulta = db.VENTASCREDITO.Select(x => new
-                {
-                    x.ID,
-                    x.FECHA,
-                    x.CONCEPTO,
-                    x.TOTAL,
-                    x.COBRADA,
-                    x.FECHACOBRO
-                }).OrderBy(x => x.COBRADA);
+                var ini = desde.Date;
+                var finExclusivo = hasta.Date.AddDays(1);
 
-                var lista = consulta.ToList();
-                foreach (var item in lista)
+                var filas = (from v in db.VENTASCREDITO.AsNoTracking()
+                             where v.COBRADA != true
+                                   || (incluirCobradas && v.FECHACOBRO >= ini && v.FECHACOBRO < finExclusivo)
+                             select new
+                             {
+                                 v.ID,
+                                 v.FECHA,
+                                 v.CONCEPTO,
+                                 v.TOTAL,
+                                 v.COBRADA,
+                                 v.FECHACOBRO,
+                                 ABONADO = db.VENTASCREDITOABONO
+                                     .Where(a => a.IDVENTACREDITO == v.ID)
+                                     .Sum(a => (decimal?)a.IMPORTE)
+                             }).ToList();
+
+                return filas.Select(f => new Negocio.DTOs.VentaCreditoDTO
                 {
-                    dgv.Rows.Add(item.ID.ToString(),
-                        item?.FECHA.GetValueOrDefault().ToString(),
-                        item.CONCEPTO.ToString(),
-                        item?.TOTAL.GetValueOrDefault().ToString(),
-                        item?.COBRADA == true ? "Cobrada" : "Sin cobrar",
-                        item?.FECHACOBRO?.ToString() ?? "");
-                }
+                    IdVenta = f.ID,
+                    Fecha = f.FECHA,
+                    Concepto = f.CONCEPTO ?? string.Empty,
+                    Total = f.TOTAL ?? 0m,
+                    Abonado = f.ABONADO ?? 0m,
+                    FechaCobro = f.FECHACOBRO,
+                    Cobrada = f.COBRADA == true
+                })
+                .OrderBy(v => v.Cobrada)
+                .ThenBy(v => v.Cobrada ? DateTime.MaxValue : (v.Fecha ?? DateTime.MaxValue))
+                .ThenByDescending(v => v.FechaCobro ?? DateTime.MinValue)
+                .ThenBy(v => v.IdVenta)
+                .ToList();
+            }
+        }
+
+        //Abonos de una venta al crédito, del más reciente al más antiguo
+        public static List<Negocio.DTOs.AbonoVentaCreditoDTO> obtenerabonosventacredito(int idVenta)
+        {
+            using (DEPOSITOEntities1 db = new DEPOSITOEntities1())
+            {
+                var filas = (from a in db.VENTASCREDITOABONO.AsNoTracking()
+                             where a.IDVENTACREDITO == idVenta
+                             join u in db.USUARIO on a.USUARIO equals u.ID into gu
+                             from u in gu.DefaultIfEmpty()
+                             orderby a.FECHA descending, a.ID descending
+                             select new { a.ID, a.FECHA, a.IMPORTE, NOMBRE = u.NOMBRE }).ToList();
+
+                return filas.Select(f => new Negocio.DTOs.AbonoVentaCreditoDTO { Id = f.ID, Fecha = f.FECHA, Importe = f.IMPORTE, Usuario = f.NOMBRE ?? string.Empty }).ToList();
             }
         }
 
@@ -202,35 +240,70 @@ namespace Negocio
             }
         }
 
-        public static bool cobrarventacredito(int venta)
+        //Saldo pendiente de una venta al crédito: TOTAL - abonos
+        public static decimal getsaldoventacredito(int venta)
         {
-            bool exito = false;
+            using (DEPOSITOEntities1 db = new DEPOSITOEntities1())
+            {
+                var total = db.VENTASCREDITO.Where(x => x.ID == venta).Select(x => x.TOTAL).FirstOrDefault() ?? 0m;
+                var abonado = db.VENTASCREDITOABONO.Where(x => x.IDVENTACREDITO == venta).Sum(x => (decimal?)x.IMPORTE) ?? 0m;
+                return total - abonado;
+            }
+        }
+
+        //Registra un abono. Si el saldo queda en cero la venta pasa a cobrada.
+        public static bool abonarventacredito(int venta, decimal importe, int? usuario)
+        {
+            if (importe <= 0)
+                return false;
 
             try
             {
                 using (DEPOSITOEntities1 db = new DEPOSITOEntities1())
+                using (var transaction = db.Database.BeginTransaction())
                 {
-                    var consulta = from efec in db.VENTASCREDITO
-                                   where efec.ID.Equals(venta)
-                                   select efec;
+                    var vc = db.VENTASCREDITO.FirstOrDefault(x => x.ID == venta);
+                    if (vc == null || vc.COBRADA == true)
+                        return false;
 
-                    foreach (var item in consulta)
+                    var abonado = db.VENTASCREDITOABONO.Where(x => x.IDVENTACREDITO == venta).Sum(x => (decimal?)x.IMPORTE) ?? 0m;
+                    var saldo = (vc.TOTAL ?? 0m) - abonado;
+                    if (importe > saldo)
+                        return false;
+
+                    db.VENTASCREDITOABONO.Add(new VENTASCREDITOABONO
                     {
-                        item.COBRADA = true;
-                        item.FECHACOBRO = DateTime.Now.Date;
+                        IDVENTACREDITO = venta,
+                        FECHA = DateTime.Today,
+                        IMPORTE = importe,
+                        USUARIO = usuario
+                    });
+
+                    if (importe == saldo)
+                    {
+                        vc.COBRADA = true;
+                        vc.FECHACOBRO = DateTime.Today;
                     }
+
                     db.SaveChanges();
-                    exito = true;
+                    transaction.Commit();
+                    return true;
                 }
             }
             catch (Exception)
             {
-
-                exito = false;
+                return false;
             }
+        }
 
+        //Cobra el saldo restante de la venta
+        public static bool cobrarventacredito(int venta)
+        {
+            var saldo = getsaldoventacredito(venta);
+            if (saldo <= 0)
+                return false;
 
-            return exito;
+            return abonarventacredito(venta, saldo, Bs_Usuario.usuarioActual);
         }
 
         public static void llenardgvporconcepto(DataGridView dgv, string con)

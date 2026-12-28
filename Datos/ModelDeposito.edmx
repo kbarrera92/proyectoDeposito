@@ -418,6 +418,16 @@
           <Property Name="COBRADA" Type="bit" />
           <Property Name="FECHACOBRO" Type="date" />
         </EntityType>
+        <EntityType Name="VENTASCREDITOABONO">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="IDVENTACREDITO" Type="int" Nullable="false" />
+          <Property Name="FECHA" Type="date" Nullable="false" />
+          <Property Name="IMPORTE" Type="decimal" Precision="18" Scale="2" Nullable="false" />
+          <Property Name="USUARIO" Type="int" />
+        </EntityType>
         <Association Name="FK_ABONOASALDO_CLIENTE">
           <End Role="CLIENTE" Type="Self.CLIENTE" Multiplicity="0..1" />
           <End Role="ABONOASALDO" Type="Self.ABONOASALDO" Multiplicity="*" />
@@ -770,6 +780,7 @@
           <EntitySet Name="VENTA" EntityType="Self.VENTA" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="VENTADETA" EntityType="Self.VENTADETA" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="VENTASCREDITO" EntityType="Self.VENTASCREDITO" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="VENTASCREDITOABONO" EntityType="Self.VENTASCREDITOABONO" Schema="dbo" store:Type="Tables" />
           <AssociationSet Name="FK_ABONOASALDO_CLIENTE" Association="Self.FK_ABONOASALDO_CLIENTE">
             <End Role="CLIENTE" EntitySet="CLIENTE" />
             <End Role="ABONOASALDO" EntitySet="ABONOASALDO" />
@@ -1231,6 +1242,16 @@
           <Property Name="COBRADA" Type="Boolean" />
           <Property Name="FECHACOBRO" Type="DateTime" Precision="0" />
         </EntityType>
+        <EntityType Name="VENTASCREDITOABONO">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="IDVENTACREDITO" Type="Int32" Nullable="false" />
+          <Property Name="FECHA" Type="DateTime" Nullable="false" Precision="0" />
+          <Property Name="IMPORTE" Type="Decimal" Nullable="false" Precision="18" Scale="2" />
+          <Property Name="USUARIO" Type="Int32" />
+        </EntityType>
         <Association Name="FK_AJUSTEDETA_AJUSTE">
           <End Role="AJUSTE" Type="Self.AJUSTE" Multiplicity="1" />
           <End Role="AJUSTEDETA" Type="Self.AJUSTEDETA" Multiplicity="*" />
@@ -1490,6 +1511,7 @@
           <EntitySet Name="VENTA" EntityType="Self.VENTA" />
           <EntitySet Name="VENTADETA" EntityType="Self.VENTADETA" />
           <EntitySet Name="VENTASCREDITO" EntityType="Self.VENTASCREDITO" />
+          <EntitySet Name="VENTASCREDITOABONO" EntityType="DEPOSITOModel.VENTASCREDITOABONO" />
           <AssociationSet Name="FK_AJUSTEDETA_AJUSTE" Association="Self.FK_AJUSTEDETA_AJUSTE">
             <End Role="AJUSTE" EntitySet="AJUSTE" />
             <End Role="AJUSTEDETA" EntitySet="AJUSTEDETA" />
@@ -2134,6 +2156,17 @@
                 <ScalarProperty Name="TOTAL" ColumnName="TOTAL" />
                 <ScalarProperty Name="COBRADA" ColumnName="COBRADA" />
                 <ScalarProperty Name="FECHACOBRO" ColumnName="FECHACOBRO" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="VENTASCREDITOABONO">
+            <EntityTypeMapping TypeName="DEPOSITOModel.VENTASCREDITOABONO">
+              <MappingFragment StoreEntitySet="VENTASCREDITOABONO">
+                <ScalarProperty Name="USUARIO" ColumnName="USUARIO" />
+                <ScalarProperty Name="IMPORTE" ColumnName="IMPORTE" />
+                <ScalarProperty Name="FECHA" ColumnName="FECHA" />
+                <ScalarProperty Name="IDVENTACREDITO" ColumnName="IDVENTACREDITO" />
+                <ScalarProperty Name="ID" ColumnName="ID" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
