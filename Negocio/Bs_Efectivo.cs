@@ -101,7 +101,7 @@ namespace Negocio
                         .Where(x => DbFunctions.TruncateTime(x.auto.FECHA) == hoy && x.deta.CLIENTE != null)
                         .Select(x => x.deta.SUBTOTAL - x.deta.ABONO).DefaultIfEmpty().Sum();
 
-                    var consulta = db.PEDIDO.Where(x => DbFunctions.TruncateTime(x.FECHA) == hoy).Sum(x => x.TOTAL);
+                    var consulta = db.PEDIDO.Where(x => !x.ELIMINADO && DbFunctions.TruncateTime(x.FECHA) == hoy).Sum(x => x.TOTAL);
 
                     total = Convert.ToDecimal(consulta) + Convert.ToDecimal(consulta2);
                 }
@@ -131,7 +131,7 @@ namespace Negocio
                         .Where(x => (DbFunctions.TruncateTime(x.auto.FECHA) >= ini && DbFunctions.TruncateTime(x.auto.FECHA) <= fin) && x.deta.CLIENTE != null)
                         .Select(x => x.deta.SUBTOTAL - x.deta.ABONO).DefaultIfEmpty().Sum();
 
-                    var consulta = db.PEDIDO.Where(x => DbFunctions.TruncateTime(x.FECHA) >= ini && DbFunctions.TruncateTime(x.FECHA) <= fin).Sum(x => x.TOTAL);
+                    var consulta = db.PEDIDO.Where(x => !x.ELIMINADO && DbFunctions.TruncateTime(x.FECHA) >= ini && DbFunctions.TruncateTime(x.FECHA) <= fin).Sum(x => x.TOTAL);
 
                     total = Convert.ToDecimal(consulta2) + Convert.ToDecimal(consulta);
                 }

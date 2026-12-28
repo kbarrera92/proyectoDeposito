@@ -4,7 +4,6 @@ using System.Drawing;
 using System.Windows.Forms;
 using Negocio;
 using System.Drawing.Printing;
-using System.Data.SqlClient;
 
 namespace Deposito
 {
@@ -91,31 +90,6 @@ namespace Deposito
             }
         }
 
-        
-        
-
-        private void button2_Click(object sender, EventArgs e)
-        {
-            if (MessageBox.Show(this, "Desea registrar este detalle?", "Registrar", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
-            {
-
-            }
-        }
-
-        private void btneliminardetalle_Click(object sender, EventArgs e)
-        {
-            int ndetalle = int.Parse(dataGridView2.CurrentRow.Cells[0].Value.ToString());
-            int npedido = int.Parse(txtnpedido.Text);
-
-            if (MessageBox.Show(this, "Desea eliminar este detalle?", "Eliminar", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
-            {
-                Bs_Pedido.borrardetalle(ndetalle, npedido);
-                Bs_Pedido.llenardgvdetalles(dataGridView2, npedido);
-                txttotalpedido.Text = string.Format("{0:N2}", calculartotal());
-            }
-
-        }
-
         private void btnsalir_Click(object sender, EventArgs e)
         {
             this.Close();
@@ -123,7 +97,19 @@ namespace Deposito
 
         private void btneliminarpedido_Click(object sender, EventArgs e)
         {
+            if (string.IsNullOrWhiteSpace(txtnpedido.Text))
+            {
+                MessageBox.Show(this, "Seleccione un pedido", "Eliminar", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
             int npedido = int.Parse(txtnpedido.Text);
+            if (Bs_Tonel.tienePrestamos(npedido))
+            {
+                MessageBox.Show("El pedido tiene toneles prestados, no se puede eliminar", "Hubo un error al eliminar el pedido", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
             if (Bs_Pedido.Validapedidocuadrado(npedido))
             {
                 MessageBox.Show("El pedido no se puede eliminar, ya fue cuadrado", "Hubo un error al eliminar el pedido", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -132,32 +118,27 @@ namespace Deposito
 
             if (MessageBox.Show(this, "Desea eliminar este pedido?", "Eliminar", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
             {
-                if (Bs_Pedido.borrardetallepedido(npedido))
+                if (Bs_Pedido.eliminarPedido(npedido))
                 {
-                    Bs_Pedido.borrarpedido(npedido);
-                    Bs_Pedido.llenardgvdetalles(dataGridView2, npedido);
-                    txttotalpedido.Text = string.Format("{0:N2}", calculartotal());
+                    MessageBox.Show(this, "Se eliminó el pedido", "Eliminado", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    dataGridView2.DataSource = null;
+                    txttotalpedido.Clear();
                     Bs_Pedido.llenardgv(dataGridView1);
+                    dataGridView1.Columns[4].Visible = false;
                     txtnpedido.Clear();
                     txtnombrecliente.Clear();
                     txtfechapedido.Clear();
+
+                    frmPrincipal frmpadre = MdiParent as frmPrincipal;
+
+                    if (frmpadre != null)
+                    {
+                        int bajoStock = Bs_Producto.ConsultaProductosConBajoStock();
+                        frmpadre.toolStripButton5.Text = $"Bajo Stock: {bajoStock:0}";
+                        frmpadre.toolStripButton5.BackColor = bajoStock > 0 ? Color.Salmon : Color.Transparent;
+                    }
                 }
-                else
-                {
-                    MessageBox.Show("Algo salio mal", "Hubo un error al eliminar el pedido", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                }
-
             }
-
-            frmPrincipal frmpadre = MdiParent as frmPrincipal;
-
-            if (frmpadre != null)
-            {
-                frmpadre.toolStripButton5.Text =
-                    $"Bajo Stock: {Bs_Producto.ConsultaProductosConBajoStock():0}";
-                frmpadre.toolStripButton5.BackColor = (Bs_Producto.ConsultaProductosConBajoStock() > 0) ? Color.Salmon : Color.Transparent;
-            }
-
         }
 
         private void button3_Click(object sender, EventArgs e)
@@ -167,19 +148,6 @@ namespace Deposito
         }
 
         
-
-        private void button2_Click_1(object sender, EventArgs e)
-        {
-            Bs_Pedido.iddetallepedido = int.Parse(dataGridView2.Rows[dataGridView2.Rows.Count - 1].Cells[0].Value.ToString()) + 1;
-            Bs_Pedido.idpedido = int.Parse(txtnpedido.Text);
-            frmAgregarDetallePedido agregar = new frmAgregarDetallePedido();
-            agregar.ShowDialog();
-
-            if (agregar.DialogResult == DialogResult.OK)
-            {
-                Bs_Pedido.llenardgvdetalles(dataGridView2, int.Parse(txtnpedido.Text));
-            }
-        }
 
         private void txtbuscar_TextChanged(object sender, EventArgs e)
         {
@@ -249,36 +217,24 @@ namespace Deposito
 
         private void buttonBorrar_Click(object sender, EventArgs e)
         {
+            if (dataGridView2.CurrentRow != null && int.Parse(dataGridView2.CurrentRow.Cells[1].Value.ToString()) == Bs_Tonel.PRODUCTO_TONEL)
+            {
+                MessageBox.Show(this, "Los toneles prestados se gestionan desde Préstamo de toneles", "Toneles", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
             int npedido = int.Parse(txtnpedido.Text);
             int det = int.Parse(dataGridView2.CurrentRow.Cells[0].Value.ToString());
-            int prod = int.Parse(dataGridView2.CurrentRow.Cells[1].Value.ToString());
-            var cant = decimal.Parse(dataGridView2.CurrentRow.Cells[3].Value.ToString());
             if (MessageBox.Show(this, "Desea eliminar este detalle del pedido?", "Eliminar", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
             {
-                DataTable dt = new DataTable();
-                SqlConnection myConn = new SqlConnection(Negocio.Utils.ConsultaParametro("CS"));
-                myConn.Open();
-                SqlCommand myCmd = new SqlCommand("sp_borrarDetallePedido", myConn);
-                myCmd.CommandType = CommandType.StoredProcedure;
-                myCmd.Parameters.AddWithValue("IDDET", det);
-                myCmd.Parameters.AddWithValue("IDPED", npedido);
-
-                try
+                if (Bs_Pedido.eliminarDetalle(det, npedido))
                 {
-                    myCmd.ExecuteNonQuery();
                     MessageBox.Show("Se eliminó correctamente el detalle del pedido", "Correcto", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    Bs_Pedido.llenardgvdetalles(dataGridView2, int.Parse(txtnpedido.Text));
+                    Bs_Pedido.llenardgvdetalles(dataGridView2, npedido);
                     txttotalpedido.Text = string.Format("{0:N2}", calculartotal());
                 }
-                catch (Exception ex)
-                {
-                    MessageBox.Show("Hubo un error al eliminar el detalle del pedido", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);                        
-                }
-                finally
-                {
-                    Bs_Pedido.llenardgv(dataGridView1);
-                }
 
+                Bs_Pedido.llenardgv(dataGridView1);
             }
 
             frmPrincipal frmpadre = MdiParent as frmPrincipal;

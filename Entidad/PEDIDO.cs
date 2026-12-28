@@ -27,7 +27,10 @@ namespace Entidad
         public Nullable<int> USUARIO { get; set; }
         public Nullable<decimal> TOTAL { get; set; }
         public Nullable<int> REPCOBRO { get; set; }
-    
+        public bool ELIMINADO { get; set; }
+        public Nullable<System.DateTime> FECHAELIMINADO { get; set; }
+        public Nullable<int> USUARIOELIMINO { get; set; }
+
         public virtual REPARTIDOR REPARTIDOR { get; set; }
         public virtual USUARIO USUARIO1 { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]

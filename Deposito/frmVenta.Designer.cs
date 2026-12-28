@@ -67,9 +67,12 @@
             this.errorProvider1 = new System.Windows.Forms.ErrorProvider(this.components);
             this.txtobs = new System.Windows.Forms.TextBox();
             this.label11 = new System.Windows.Forms.Label();
+            this.lblToneles = new System.Windows.Forms.Label();
+            this.nudToneles = new System.Windows.Forms.NumericUpDown();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView2)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.errorProvider1)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.nudToneles)).BeginInit();
             this.SuspendLayout();
             // 
             // label1
@@ -437,11 +440,38 @@
             this.label11.TabIndex = 27;
             this.label11.Text = "Observac.";
             // 
+            // lblToneles
+            // 
+            this.lblToneles.AutoSize = true;
+            this.lblToneles.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblToneles.Location = new System.Drawing.Point(581, 400);
+            this.lblToneles.Name = "lblToneles";
+            this.lblToneles.Size = new System.Drawing.Size(210, 17);
+            this.lblToneles.TabIndex = 30;
+            this.lblToneles.Text = "Toneles a prestar (disp: 0):";
+            // 
+            // nudToneles
+            // 
+            this.nudToneles.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.nudToneles.Location = new System.Drawing.Point(800, 397);
+            this.nudToneles.Maximum = new decimal(new int[] {
+            1000,
+            0,
+            0,
+            0});
+            this.nudToneles.Name = "nudToneles";
+            this.nudToneles.Size = new System.Drawing.Size(80, 23);
+            this.nudToneles.TabIndex = 31;
+            this.nudToneles.ValueChanged += new System.EventHandler(this.nudToneles_ValueChanged);
+            this.nudToneles.KeyDown += new System.Windows.Forms.KeyEventHandler(this.nudToneles_KeyDown);
+            // 
             // frmVenta
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1157, 549);
+            this.Controls.Add(this.nudToneles);
+            this.Controls.Add(this.lblToneles);
             this.Controls.Add(this.label11);
             this.Controls.Add(this.txtobs);
             this.Controls.Add(this.txtexistencia);
@@ -477,6 +507,7 @@
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView2)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.errorProvider1)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.nudToneles)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -513,6 +544,8 @@
         private System.Windows.Forms.Label label10;
         private System.Windows.Forms.ErrorProvider errorProvider1;
         private System.Windows.Forms.Label label11;
+        private System.Windows.Forms.Label lblToneles;
+        private System.Windows.Forms.NumericUpDown nudToneles;
         private System.Windows.Forms.TextBox txtobs;
         private System.Windows.Forms.DataGridViewTextBoxColumn prod;
         private System.Windows.Forms.DataGridViewTextBoxColumn produc;

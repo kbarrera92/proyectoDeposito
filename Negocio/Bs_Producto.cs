@@ -175,7 +175,7 @@ namespace Negocio
             {
                 using (DEPOSITOEntities1 db = new DEPOSITOEntities1())
                 {
-                    cantidadProductosStockBajo = db.PRODUCTO.Count(p => p.EXISTENCIA < (p.STOCKMINIMO ?? 0));
+                    cantidadProductosStockBajo = db.PRODUCTO.Count(p => p.ID != Bs_Tonel.PRODUCTO_TONEL && p.EXISTENCIA < (p.STOCKMINIMO ?? 0));
                 }
             }
             catch (Exception)
@@ -196,7 +196,7 @@ namespace Negocio
                 using (DEPOSITOEntities1 db = new DEPOSITOEntities1())
                 {
                     return db.PRODUCTO
-                             .Where(p => p.EXISTENCIA < p.STOCKMINIMO)
+                             .Where(p => p.ID != Bs_Tonel.PRODUCTO_TONEL && p.EXISTENCIA < p.STOCKMINIMO)
                              .Select(p => new ProductoStockBajoDTO
                              {
                                  ID = p.ID,

@@ -13,7 +13,7 @@ namespace Negocio
         {
             using (Entidad.DEPOSITOEntities1 db = new Entidad.DEPOSITOEntities1())
             {
-                var consulta2 = db.PRODUCTO.GroupJoin(db.PEDIDODETA, pro => pro.ID, ped => ped.IDPRODUCTO, (pro, ped) => new
+                var consulta2 = db.PRODUCTO.Where(p => p.ID != Bs_Tonel.PRODUCTO_TONEL).GroupJoin(db.PEDIDODETA.Where(d => !d.PEDIDO.ELIMINADO), pro => pro.ID, ped => ped.IDPRODUCTO, (pro, ped) => new
                 {
                     pro, ped
 
@@ -60,7 +60,7 @@ namespace Negocio
         {
             using (Entidad.DEPOSITOEntities1 db = new Entidad.DEPOSITOEntities1())
             {
-                var consulta1 = db.PRODUCTO.GroupJoin(db.VENTADETA, pro => pro.ID, ven => ven.IDPRODUCTO, (pro, ven) => new
+                var consulta1 = db.PRODUCTO.Where(p => p.ID != Bs_Tonel.PRODUCTO_TONEL).GroupJoin(db.VENTADETA, pro => pro.ID, ven => ven.IDPRODUCTO, (pro, ven) => new
                 {
                     pro,
                     ven

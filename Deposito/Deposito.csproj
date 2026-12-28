@@ -153,12 +153,6 @@
     <Compile Include="frmAgregarAV.Designer.cs">
       <DependentUpon>frmAgregarAV.cs</DependentUpon>
     </Compile>
-    <Compile Include="frmAgregarDetallePedido.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="frmAgregarDetallePedido.Designer.cs">
-      <DependentUpon>frmAgregarDetallePedido.cs</DependentUpon>
-    </Compile>
     <Compile Include="frmAgregarEnvase.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -218,6 +212,12 @@
     </Compile>
     <Compile Include="frmSolicitarClave.Designer.cs">
       <DependentUpon>frmSolicitarClave.cs</DependentUpon>
+    </Compile>
+    <Compile Include="frmPrestamosToneles.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="frmPrestamosToneles.Designer.cs">
+      <DependentUpon>frmPrestamosToneles.cs</DependentUpon>
     </Compile>
     <Compile Include="frmConfigClaves.cs">
       <SubType>Form</SubType>
@@ -393,6 +393,18 @@
     <Compile Include="frmVerCompras.Designer.cs">
       <DependentUpon>frmVerCompras.cs</DependentUpon>
     </Compile>
+    <Compile Include="frmCotizacion.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="frmCotizacion.Designer.cs">
+      <DependentUpon>frmCotizacion.cs</DependentUpon>
+    </Compile>
+    <Compile Include="frmVerCotizaciones.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="frmVerCotizaciones.Designer.cs">
+      <DependentUpon>frmVerCotizaciones.cs</DependentUpon>
+    </Compile>
     <Compile Include="frmVerPedidos.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -460,6 +472,12 @@
       <DependentUpon>rptInventario.rpt</DependentUpon>
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="rptCotizacion.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>rptCotizacion.rpt</DependentUpon>
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="rptPedidos.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
@@ -504,9 +522,6 @@
     </EmbeddedResource>
     <EmbeddedResource Include="frmAgregarAV.resx">
       <DependentUpon>frmAgregarAV.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="frmAgregarDetallePedido.resx">
-      <DependentUpon>frmAgregarDetallePedido.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="frmAgregarEnvase.resx">
       <DependentUpon>frmAgregarEnvase.cs</DependentUpon>
@@ -619,6 +634,9 @@
     <EmbeddedResource Include="frmVerCompras.resx">
       <DependentUpon>frmVerCompras.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="frmCotizacion.resx">
+      <DependentUpon>frmCotizacion.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="frmVerPedidos.resx">
       <DependentUpon>frmVerPedidos.cs</DependentUpon>
     </EmbeddedResource>
@@ -657,6 +675,10 @@
     <EmbeddedResource Include="rptInventario.rpt">
       <Generator>CrystalDecisions.VSDesigner.CodeGen.ReportCodeGenerator</Generator>
       <LastGenOutput>rptInventario.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Include="rptCotizacion.rpt">
+      <Generator>CrystalDecisions.VSDesigner.CodeGen.ReportCodeGenerator</Generator>
+      <LastGenOutput>rptCotizacion.cs</LastGenOutput>
     </EmbeddedResource>
     <EmbeddedResource Include="rptPedidos.rpt">
       <Generator>CrystalDecisions.VSDesigner.CodeGen.ReportCodeGenerator</Generator>
@@ -804,6 +826,7 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="Custom-Icon-Design-Flatastic-2-Truck.ico" />
+    <None Include="Resources\barrel.png" />
     <None Include="Resources\Hopstarter-Soft-Scraps-Adobe-PDF-Document.16.png" />
     <None Include="Resources\Hopstarter-Soft-Scraps-Adobe-PDF-Document.48.png" />
     <None Include="Resources\Gartoon-Team-Gartoon-Misc-Dialog-Warning-Exclamation-Mark.48.png" />

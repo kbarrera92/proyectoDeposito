@@ -13,6 +13,8 @@ namespace Deposito
         decimal saldo;
         long npedido;
         private decimal costo;
+        private int tonelesPedido;
+        private bool sincronizandoToneles;
 
         DataSet ds = new dsReportes();
         public frmPedido()
@@ -25,6 +27,7 @@ namespace Deposito
             Bs_Producto.llenardgv(dataGridView1);
             Bs_Cliente.llenarcmbclientetodos(lstclientes);
             txtsaldo.Clear();
+            refrescarToneles();
             if (!Bs_Usuario.isAdmin) dataGridView1.Columns["Costo"].Visible = false;
         }
 
@@ -58,9 +61,69 @@ namespace Deposito
             {
                 if (MessageBox.Show(this, "Desea eliminar este detalle?", "Eliminando", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                 {
+                    if (esFilaToneles(dataGridView2.CurrentRow))
+                    {
+                        nudToneles.Value = 0;
+                        return;
+                    }
+
                     dataGridView2.Rows.RemoveAt(dataGridView2.CurrentRow.Index);
                     txttotal.Text = string.Format("{0:N2}", calculartotal());
                 }
+            }
+        }
+
+        private void refrescarToneles()
+        {
+            lblToneles.Text = $"Toneles a prestar (disp: {Bs_Tonel.obtenerDisponibles()}):";
+        }
+
+        private static bool esFilaToneles(DataGridViewRow fila)
+        {
+            return fila.Cells[0].Value != null && fila.Cells[0].Value.ToString() == Bs_Tonel.PRODUCTO_TONEL.ToString();
+        }
+
+        /// <summary>
+        /// Mantiene en el detalle una sola línea "TONELES PRESTADOS" (código 0, precio y subtotal 0),
+        /// siempre al final, con la cantidad de nudToneles. Con 0 toneles la línea no existe.
+        /// </summary>
+        private void sincronizarToneles()
+        {
+            if (sincronizandoToneles)
+            {
+                return;
+            }
+
+            sincronizandoToneles = true;
+            try
+            {
+                int cantidad = (int)nudToneles.Value;
+                int disponibles = Bs_Tonel.obtenerDisponibles();
+                lblToneles.Text = $"Toneles a prestar (disp: {disponibles}):";
+
+                if (cantidad > disponibles)
+                {
+                    MessageBox.Show(this, $"Solo hay {Math.Max(0, disponibles)} toneles disponibles", "Toneles", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+                    cantidad = 0;
+                    nudToneles.Value = 0;
+                }
+
+                for (int i = dataGridView2.Rows.Count - 1; i >= 0; i--)
+                {
+                    if (esFilaToneles(dataGridView2.Rows[i]))
+                    {
+                        dataGridView2.Rows.RemoveAt(i);
+                    }
+                }
+
+                if (cantidad > 0)
+                {
+                    dataGridView2.Rows.Add(Bs_Tonel.PRODUCTO_TONEL, Bs_Tonel.DESCRIPCION_TONEL, cantidad, "0.00", "0.00", "", 0);
+                }
+            }
+            finally
+            {
+                sincronizandoToneles = false;
             }
         }
 
@@ -100,6 +163,7 @@ namespace Deposito
                     dataGridView2.Rows.Add(txtcodpro.Text, txtdesc.Text, txtcantidad.Text, string.Format("{0:N2}", decimal.Parse(txtprecio.Text)), txtsubtotal.Text, txtdetsabores.Text, costo);
                     txttotal.Text = string.Format("{0:N2}",calculartotal());
                     limpiardatos();
+                    sincronizarToneles();
                 }
                 else
                 {
@@ -127,12 +191,16 @@ namespace Deposito
             }
             else
             {
-                if (dataGridView2.Rows.Count == 0)
+                sincronizarToneles();
+
+                if (dataGridView2.Rows.Cast<DataGridViewRow>().All(esFilaToneles))
                 {
                     MessageBox.Show(this, "No hay ningun detalle asociado a este pedido", "Faltan datos", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
                 }
                 else
                 {
+                    tonelesPedido = (int)nudToneles.Value;
+
                     Entidad.PEDIDO pedido = new Entidad.PEDIDO()
                     {
                         FECHA = dateTimePicker1.Value,
@@ -145,17 +213,30 @@ namespace Deposito
                     int cliente = int.Parse(lstclientes.SelectedValue.ToString());
                     saldo = Bs_Cliente.obtenersaldo(cliente);
 
-                    if (Bs_Venta.registrarpedido(pedido))
+                    long idPedidoNuevo = 0;
+                    bool registrado = false;
+                    try
+                    {
+                        idPedidoNuevo = Bs_Pedido.registrarPedido(pedido, construirDetalles());
+                        registrado = true;
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show(this, "Hubo un error al registrar el pedido: " + ex.Message, "Algo salio mal", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+
+                    if (registrado)
                     {
 
-                        agregardetallepedido();                       
-                        
+                        agregardetallepedido(idPedidoNuevo);
 
                         //MessageBox.Show(this, "Compra registrada correctamente", "Correcto", MessageBoxButtons.OK, MessageBoxIcon.Information);
                         txttotal.Clear();
                         dataGridView2.Rows.Clear();
                         Bs_Producto.llenardgv(dataGridView1);
                         limpiardatos();
+                        nudToneles.Value = 0;
+                        refrescarToneles();
                         txtsaldo.Clear();
                         txtbuscar.Select();
 
@@ -167,10 +248,6 @@ namespace Deposito
                                 $"Bajo Stock: {Bs_Producto.ConsultaProductosConBajoStock():0}";
                             frmpadre.toolStripButton5.BackColor = (Bs_Producto.ConsultaProductosConBajoStock() > 0) ? Color.Salmon : Color.Transparent;
                         }
-                    }
-                    else
-                    {
-                        MessageBox.Show(this, "Hubo un error al registrar el pedido", "Algo salio mal", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     }
                 }
             }
@@ -197,55 +274,58 @@ namespace Deposito
             }
         }
 
-        private void agregardetallepedido()
+        private System.Collections.Generic.List<Entidad.PEDIDODETA> construirDetalles()
+        {
+            var detalles = new System.Collections.Generic.List<Entidad.PEDIDODETA>();
+
+            for (int i = 0; i <= dataGridView2.Rows.Count - 1; i++)
+            {
+                detalles.Add(new Entidad.PEDIDODETA()
+                {
+                    IDPRODUCTO = int.Parse(dataGridView2.Rows[i].Cells[0].Value.ToString()),
+                    CANTIDAD = decimal.Parse(dataGridView2.Rows[i].Cells[2].Value.ToString()),
+                    PRECIO = decimal.Parse(dataGridView2.Rows[i].Cells[3].Value.ToString()),
+                    SUBTOTAL = decimal.Parse(dataGridView2.Rows[i].Cells[4].Value.ToString()),
+                    DETALLESAB = dataGridView2.Rows[i].Cells[5].Value.ToString(),
+                    COSTOPED = decimal.Parse(dataGridView2.Rows[i].Cells[6].Value.ToString())
+                });
+            }
+
+            return detalles;
+        }
+
+        private void agregardetallepedido(long ultimopedido)
         {
             try
             {
-                using (Entidad.DEPOSITOEntities1 db = new Entidad.DEPOSITOEntities1())
+                npedido = ultimopedido;
+
+                if (tonelesPedido > 0 && !Bs_Tonel.prestar(ultimopedido, int.Parse(lstclientes.SelectedValue.ToString()), tonelesPedido))
                 {
-                    long ultimopedido = db.PEDIDO.Max(x => x.ID);
-                    npedido = ultimopedido;
-
-                    for (int i = 0; i <= dataGridView2.Rows.Count - 1; i++)
-                    {
-                        Entidad.PEDIDODETA venta = new Entidad.PEDIDODETA()
-                        {
-                            ID = i + 1,
-                            IDPEDIDO = ultimopedido,
-                            IDPRODUCTO = int.Parse(dataGridView2.Rows[i].Cells[0].Value.ToString()),
-                            CANTIDAD = decimal.Parse(dataGridView2.Rows[i].Cells[2].Value.ToString()),
-                            PRECIO = decimal.Parse(dataGridView2.Rows[i].Cells[3].Value.ToString()),
-                            SUBTOTAL = decimal.Parse(dataGridView2.Rows[i].Cells[4].Value.ToString()),
-                            DETALLESAB = dataGridView2.Rows[i].Cells[5].Value.ToString(),
-                            COSTOPED = decimal.Parse(dataGridView2.Rows[i].Cells[6].Value.ToString())
-                        };
-
-                        Bs_Venta.registrardetallespedido(venta);
-                    }
-
-                    llenarDT();
-                    MessageBox.Show(this, "Pedido registrado correctamente", "Correcto", MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-
-                    try
-                    {
-                        rptPedidos informe = new rptPedidos();
-                        informe.SetDataSource(ds.Tables["dtPedido"]);
-                        informe.SetParameterValue("npedido", ultimopedido);
-                        informe.SetParameterValue("fecha", dateTimePicker1.Value.Date);
-                        informe.SetParameterValue("cliente", lstclientes.Text);
-                        informe.SetParameterValue("saldo", saldo);
-                        frmVerReportes reporte = new frmVerReportes();
-                        reporte.crystalReportViewer1.ReportSource = informe;
-                        //MessageBox.Show(ds.Tables["dtreporteviajes"].Rows.Count.ToString());
-                        reporte.Show();
-                    }
-                    catch (Exception ex)
-                    {
-                        MessageBox.Show("Error al generar el reporte", "Error", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);                        
-                    }
+                    MessageBox.Show(this, "El pedido se registró, pero no se pudieron registrar los toneles prestados.", "Toneles", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
 
+                llenarDT();
+                MessageBox.Show(this, "Pedido registrado correctamente", "Correcto", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+
+                try
+                {
+                    rptPedidos informe = new rptPedidos();
+                    informe.SetDataSource(ds.Tables["dtPedido"]);
+                    informe.SetParameterValue("npedido", ultimopedido);
+                    informe.SetParameterValue("fecha", dateTimePicker1.Value.Date);
+                    informe.SetParameterValue("cliente", lstclientes.Text);
+                    informe.SetParameterValue("saldo", saldo);
+                    frmVerReportes reporte = new frmVerReportes();
+                    reporte.crystalReportViewer1.ReportSource = informe;
+                    //MessageBox.Show(ds.Tables["dtreporteviajes"].Rows.Count.ToString());
+                    reporte.Show();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Error al generar el reporte", "Error", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);                        
+                }
             }
             catch (Exception ex)
             {
@@ -379,6 +459,21 @@ namespace Deposito
             if (e.KeyCode == Keys.Enter)
             {
                 btnagregar.PerformClick();
+            }
+        }
+
+        private void nudToneles_ValueChanged(object sender, EventArgs e)
+        {
+            sincronizarToneles();
+        }
+
+        private void nudToneles_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Enter)
+            {
+                e.SuppressKeyPress = true;
+                sincronizarToneles();
+                txtbuscar.Select();
             }
         }
 

@@ -56,9 +56,11 @@
     <Compile Include="Bs_Cliente.cs" />
     <Compile Include="Bs_Compra.cs" />
     <Compile Include="Bs_ClaveAcceso.cs" />
+    <Compile Include="Bs_Tonel.cs" />
     <Compile Include="Bs_Efectivo.cs" />
     <Compile Include="Bs_Notas.cs" />
     <Compile Include="Bs_Pedido.cs" />
+    <Compile Include="Bs_Cotizacion.cs" />
     <Compile Include="Bs_Producto.cs" />
     <Compile Include="Bs_Proveedor.cs" />
     <Compile Include="Bs_Repartidor.cs" />

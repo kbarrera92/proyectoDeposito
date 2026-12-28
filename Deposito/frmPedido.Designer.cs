@@ -71,9 +71,12 @@
             this.printDocument1 = new System.Drawing.Printing.PrintDocument();
             this.label14 = new System.Windows.Forms.Label();
             this.txtdetsabores = new System.Windows.Forms.TextBox();
+            this.lblToneles = new System.Windows.Forms.Label();
+            this.nudToneles = new System.Windows.Forms.NumericUpDown();
             this.panel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView2)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.nudToneles)).BeginInit();
             this.SuspendLayout();
             // 
             // panel1
@@ -505,11 +508,38 @@
             this.txtdetsabores.TabIndex = 50;
             this.txtdetsabores.KeyDown += new System.Windows.Forms.KeyEventHandler(this.textBox1_KeyDown);
             // 
+            // lblToneles
+            // 
+            this.lblToneles.AutoSize = true;
+            this.lblToneles.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblToneles.Location = new System.Drawing.Point(771, 510);
+            this.lblToneles.Name = "lblToneles";
+            this.lblToneles.Size = new System.Drawing.Size(210, 17);
+            this.lblToneles.TabIndex = 51;
+            this.lblToneles.Text = "Toneles a prestar (disp: 0):";
+            // 
+            // nudToneles
+            // 
+            this.nudToneles.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.nudToneles.Location = new System.Drawing.Point(990, 507);
+            this.nudToneles.Name = "nudToneles";
+            this.nudToneles.Size = new System.Drawing.Size(80, 23);
+            this.nudToneles.Maximum = new decimal(new int[] {
+            1000,
+            0,
+            0,
+            0});
+            this.nudToneles.TabIndex = 52;
+            this.nudToneles.ValueChanged += new System.EventHandler(this.nudToneles_ValueChanged);
+            this.nudToneles.KeyDown += new System.Windows.Forms.KeyEventHandler(this.nudToneles_KeyDown);
+            // 
             // frmPedido
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1295, 536);
+            this.Controls.Add(this.nudToneles);
+            this.Controls.Add(this.lblToneles);
             this.Controls.Add(this.txtdetsabores);
             this.Controls.Add(this.label14);
             this.Controls.Add(this.label13);
@@ -546,6 +576,7 @@
             this.panel1.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView2)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.nudToneles)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -583,6 +614,8 @@
         private System.Windows.Forms.DataGridView dataGridView1;
         private System.Windows.Forms.Label label12;
         private System.Windows.Forms.Label label13;
+        private System.Windows.Forms.Label lblToneles;
+        private System.Windows.Forms.NumericUpDown nudToneles;
         private System.Drawing.Printing.PrintDocument printDocument1;
         private System.Windows.Forms.TextBox txtbuscarcliente;
         private System.Windows.Forms.Label label14;

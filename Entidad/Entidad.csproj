@@ -62,7 +62,11 @@
     <Compile Include="AUTOVENTADETA2.cs">
       <DependentUpon>ModelDeposito.tt</DependentUpon>
     </Compile>
+    <Compile Include="COTIZACION.cs" />
+    <Compile Include="COTIZACIONDETA.cs" />
     <Compile Include="PANTALLACLAVE.cs" />
+    <Compile Include="PRESTAMOTONEL.cs" />
+    <Compile Include="TONELINVENTARIO.cs" />
     <Compile Include="BITACORACUADRESDIARIOS.cs">
       <DependentUpon>ModelDeposito.tt</DependentUpon>
     </Compile>

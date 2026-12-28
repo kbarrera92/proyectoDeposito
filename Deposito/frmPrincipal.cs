@@ -309,6 +309,30 @@ namespace Deposito
             verPedidos.Show();
         }
 
+        private void cotizacionToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            if (Bs_Usuario.usuarioActual == 0)
+            {
+                MessageBox.Show("Debe iniciar sesión", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+            frmCotizacion cotizacion = new frmCotizacion();
+            cotizacion.MdiParent = this;
+            cotizacion.Show();
+        }
+
+        private void cotizacionesToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            if (Bs_Usuario.usuarioActual == 0)
+            {
+                MessageBox.Show("Debe iniciar sesión", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+            frmVerCotizaciones verCotizaciones = new frmVerCotizaciones();
+            verCotizaciones.MdiParent = this;
+            verCotizaciones.Show();
+        }
+
         private void autoventasToolStripMenuItem_Click(object sender, EventArgs e)
         {
             if (Bs_Usuario.usuarioActual == 0)
@@ -575,6 +599,18 @@ namespace Deposito
             rep.Show();
         }
 
+        private void prestamoTonelesToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            if (Bs_Usuario.usuarioActual == 0)
+            {
+                MessageBox.Show("Debe iniciar sesión", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+            frmPrestamosToneles toneles = new frmPrestamosToneles();
+            toneles.MdiParent = this;
+            toneles.Show();
+        }
+
         private void cuadreToolStripMenuItem_Click(object sender, EventArgs e)
         {
             if (Bs_Usuario.usuarioActual == 0)
@@ -746,6 +782,18 @@ namespace Deposito
             {
                 return dialogo.ShowDialog(this) == DialogResult.OK;
             }
+        }
+
+        private void toolStripToneles_Click(object sender, EventArgs e)
+        {
+            if (Bs_Usuario.usuarioActual == 0)
+            {
+                MessageBox.Show("Debe iniciar sesión", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+            frmPrestamosToneles toneles = new frmPrestamosToneles();
+            toneles.MdiParent = this;
+            toneles.Show();
         }
     }
 }
