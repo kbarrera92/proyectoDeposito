@@ -141,6 +141,12 @@
     <Compile Include="frmAbonoASaldo.Designer.cs">
       <DependentUpon>frmAbonoASaldo.cs</DependentUpon>
     </Compile>
+    <Compile Include="frmAbonoVentaCredito.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="frmAbonoVentaCredito.Designer.cs">
+      <DependentUpon>frmAbonoVentaCredito.cs</DependentUpon>
+    </Compile>
     <Compile Include="frmAbonocxp.cs">
       <SubType>Form</SubType>
     </Compile>

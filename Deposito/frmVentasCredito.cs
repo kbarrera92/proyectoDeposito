@@ -18,20 +18,50 @@ namespace Deposito
 
         private void button2_Click(object sender, EventArgs e)
         {
+            if (dataGridView1.CurrentRow == null)
+                return;
 
-        }
-
-        private void button1_Click(object sender, EventArgs e)
-        {
-            if (dataGridView1.CurrentRow.Cells[4].Value.ToString() == "Cobrada")
+            if (dataGridView1.CurrentRow.Cells[6].Value.ToString() == "Cobrada")
             {
                 MessageBox.Show("La venta ya fue cobrada", "Informacion", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
 
-            if (MessageBox.Show("¿Ya cobró esta venta?", "Cambiando", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            int idVenta = int.Parse(dataGridView1.CurrentRow.Cells[0].Value.ToString());
+            decimal saldo = Bs_Venta.getsaldoventacredito(idVenta);
+
+            if (saldo <= 0)
             {
-                if (Bs_Venta.cobrarventacredito(int.Parse(dataGridView1.CurrentRow.Cells[0].Value.ToString())))
+                MessageBox.Show("La venta no tiene saldo pendiente", "Informacion", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            using (var frm = new frmAbonoVentaCredito(idVenta, dataGridView1.CurrentRow.Cells[2].Value.ToString(), saldo))
+            {
+                if (frm.ShowDialog(this) == DialogResult.OK)
+                {
+                    Bs_Venta.verventascredito(dataGridView1);
+                }
+            }
+        }
+
+        private void button1_Click(object sender, EventArgs e)
+        {
+            if (dataGridView1.CurrentRow == null)
+                return;
+
+            if (dataGridView1.CurrentRow.Cells[6].Value.ToString() == "Cobrada")
+            {
+                MessageBox.Show("La venta ya fue cobrada", "Informacion", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            int idVenta = int.Parse(dataGridView1.CurrentRow.Cells[0].Value.ToString());
+            decimal saldo = Bs_Venta.getsaldoventacredito(idVenta);
+
+            if (MessageBox.Show(string.Format("¿Ya cobró el saldo de Q {0:N2} de esta venta?", saldo), "Cambiando", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            {
+                if (Bs_Venta.cobrarventacredito(idVenta))
                 {
                     //Entidad.MOVIMIENTO mov = new Entidad.MOVIMIENTO()
                     //{

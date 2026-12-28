@@ -61,6 +61,7 @@ namespace Entidad
         public virtual DbSet<COTIZACIONDETA> COTIZACIONDETA { get; set; }
         public virtual DbSet<PANTALLACLAVE> PANTALLACLAVE { get; set; }
         public virtual DbSet<PRESTAMOTONEL> PRESTAMOTONEL { get; set; }
+        public virtual DbSet<VENTASCREDITOABONO> VENTASCREDITOABONO { get; set; }
         public virtual DbSet<TONELINVENTARIO> TONELINVENTARIO { get; set; }
     }
 }

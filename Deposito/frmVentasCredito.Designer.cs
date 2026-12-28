@@ -35,6 +35,8 @@
             this.FECHA = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.CONCEPTO = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.TOTAL = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.ABONADO = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.SALDO = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.COBRADA = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.FECHACOBRO = new System.Windows.Forms.DataGridViewTextBoxColumn();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).BeginInit();
@@ -51,6 +53,8 @@
             this.FECHA,
             this.CONCEPTO,
             this.TOTAL,
+            this.ABONADO,
+            this.SALDO,
             this.COBRADA,
             this.FECHACOBRO});
             this.dataGridView1.Location = new System.Drawing.Point(13, 35);
@@ -79,7 +83,6 @@
             this.button2.TabIndex = 2;
             this.button2.Text = "Abonar";
             this.button2.UseVisualStyleBackColor = true;
-            this.button2.Visible = false;
             this.button2.Click += new System.EventHandler(this.button2_Click);
             // 
             // ID
@@ -105,6 +108,18 @@
             this.TOTAL.HeaderText = "TOTAL";
             this.TOTAL.Name = "TOTAL";
             this.TOTAL.ReadOnly = true;
+            // 
+            // ABONADO
+            // 
+            this.ABONADO.HeaderText = "ABONADO";
+            this.ABONADO.Name = "ABONADO";
+            this.ABONADO.ReadOnly = true;
+            // 
+            // SALDO
+            // 
+            this.SALDO.HeaderText = "SALDO";
+            this.SALDO.Name = "SALDO";
+            this.SALDO.ReadOnly = true;
             // 
             // COBRADA
             // 
@@ -143,6 +158,8 @@
         private System.Windows.Forms.DataGridViewTextBoxColumn FECHA;
         private System.Windows.Forms.DataGridViewTextBoxColumn CONCEPTO;
         private System.Windows.Forms.DataGridViewTextBoxColumn TOTAL;
+        private System.Windows.Forms.DataGridViewTextBoxColumn ABONADO;
+        private System.Windows.Forms.DataGridViewTextBoxColumn SALDO;
         private System.Windows.Forms.DataGridViewTextBoxColumn COBRADA;
         private System.Windows.Forms.DataGridViewTextBoxColumn FECHACOBRO;
     }
