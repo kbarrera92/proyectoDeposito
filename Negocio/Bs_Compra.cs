@@ -143,6 +143,46 @@ namespace Negocio
         }
 
 
+        //Detalle de los abonos que conforman el total de gettotalhoyporfechascxp (mismo filtro)
+        public static List<AbonoCxpDTO> obtenerAbonosCxp(DateTime ini, DateTime fin)
+        {
+            using (DEPOSITOEntities1 db = new DEPOSITOEntities1())
+            {
+                var filas = (from a in db.CXPABONO
+                             where DbFunctions.TruncateTime(a.FECHA) >= ini
+                                   && DbFunctions.TruncateTime(a.FECHA) <= fin
+                                   && a.TIPO == "N"
+                             join c in db.CUENTAXPAGAR on a.IDCXP equals (int?)c.IDCUENTA into cj
+                             from cxp in cj.DefaultIfEmpty()
+                             join co in db.COMPRA on cxp.COMPRA equals (long?)co.ID into coj
+                             from compra in coj.DefaultIfEmpty()
+                             join p in db.PROVEEDOR on compra.PROVEEDOR equals (int?)p.ID into pj
+                             from prov in pj.DefaultIfEmpty()
+                             orderby a.FECHA, a.ID
+                             select new
+                             {
+                                 a.ID,
+                                 a.FECHA,
+                                 a.IDCXP,
+                                 Proveedor = prov.NOMBRE,
+                                 Documento = compra.DOCUMENTO,
+                                 a.NORECIBO,
+                                 a.IMPORTE
+                             }).ToList();
+
+                return filas.Select(f => new AbonoCxpDTO
+                {
+                    IdAbono = f.ID,
+                    Fecha = f.FECHA,
+                    IdCuenta = f.IDCXP,
+                    Proveedor = f.Proveedor ?? string.Empty,
+                    DocumentoCompra = f.Documento ?? string.Empty,
+                    NoRecibo = f.NORECIBO ?? string.Empty,
+                    Importe = f.IMPORTE ?? 0m
+                }).ToList();
+            }
+        }
+
         public static void llenarcmb(ComboBox combo)
         {
             using (DEPOSITOEntities1 db = new Entidad.DEPOSITOEntities1())
