@@ -91,40 +91,61 @@ namespace Negocio
             return total;
         }
 
-        public static void verventascredito(DataGridView dgv)
+        //Ventas al crédito: todas las pendientes y, opcionalmente, las cobradas cuyo cobro cae en el rango
+        public static List<Negocio.DTOs.VentaCreditoDTO> obtenerventascredito(bool incluirCobradas, DateTime desde, DateTime hasta)
         {
             using (DEPOSITOEntities1 db = new DEPOSITOEntities1())
             {
-                var consulta = db.VENTASCREDITO.Select(x => new
-                {
-                    x.ID,
-                    x.FECHA,
-                    x.CONCEPTO,
-                    x.TOTAL,
-                    x.COBRADA,
-                    x.FECHACOBRO
-                }).OrderBy(x => x.COBRADA);
+                var ini = desde.Date;
+                var finExclusivo = hasta.Date.AddDays(1);
 
-                var lista = consulta.ToList();
-                var abonos = db.VENTASCREDITOABONO
-                    .GroupBy(a => a.IDVENTACREDITO)
-                    .Select(g => new { ID = g.Key, Abonado = g.Sum(a => a.IMPORTE) })
-                    .ToDictionary(g => g.ID, g => g.Abonado);
+                var filas = (from v in db.VENTASCREDITO.AsNoTracking()
+                             where v.COBRADA != true
+                                   || (incluirCobradas && v.FECHACOBRO >= ini && v.FECHACOBRO < finExclusivo)
+                             select new
+                             {
+                                 v.ID,
+                                 v.FECHA,
+                                 v.CONCEPTO,
+                                 v.TOTAL,
+                                 v.COBRADA,
+                                 v.FECHACOBRO,
+                                 ABONADO = db.VENTASCREDITOABONO
+                                     .Where(a => a.IDVENTACREDITO == v.ID)
+                                     .Sum(a => (decimal?)a.IMPORTE)
+                             }).ToList();
 
-                dgv.Rows.Clear();
-                foreach (var item in lista)
+                return filas.Select(f => new Negocio.DTOs.VentaCreditoDTO
                 {
-                    decimal total = item.TOTAL.GetValueOrDefault();
-                    decimal abonado = abonos.TryGetValue(item.ID, out decimal ab) ? ab : 0m;
-                    dgv.Rows.Add(item.ID.ToString(),
-                        item?.FECHA.GetValueOrDefault().ToString(),
-                        item.CONCEPTO.ToString(),
-                        total.ToString("N2"),
-                        abonado.ToString("N2"),
-                        (item.COBRADA == true ? 0m : total - abonado).ToString("N2"),
-                        item?.COBRADA == true ? "Cobrada" : "Sin cobrar",
-                        item?.FECHACOBRO?.ToString() ?? "");
-                }
+                    IdVenta = f.ID,
+                    Fecha = f.FECHA,
+                    Concepto = f.CONCEPTO ?? string.Empty,
+                    Total = f.TOTAL ?? 0m,
+                    Abonado = f.ABONADO ?? 0m,
+                    FechaCobro = f.FECHACOBRO,
+                    Cobrada = f.COBRADA == true
+                })
+                .OrderBy(v => v.Cobrada)
+                .ThenBy(v => v.Cobrada ? DateTime.MaxValue : (v.Fecha ?? DateTime.MaxValue))
+                .ThenByDescending(v => v.FechaCobro ?? DateTime.MinValue)
+                .ThenBy(v => v.IdVenta)
+                .ToList();
+            }
+        }
+
+        //Abonos de una venta al crédito, del más reciente al más antiguo
+        public static List<Negocio.DTOs.AbonoVentaCreditoDTO> obtenerabonosventacredito(int idVenta)
+        {
+            using (DEPOSITOEntities1 db = new DEPOSITOEntities1())
+            {
+                var filas = (from a in db.VENTASCREDITOABONO.AsNoTracking()
+                             where a.IDVENTACREDITO == idVenta
+                             join u in db.USUARIO on a.USUARIO equals u.ID into gu
+                             from u in gu.DefaultIfEmpty()
+                             orderby a.FECHA descending, a.ID descending
+                             select new { a.ID, a.FECHA, a.IMPORTE, NOMBRE = u.NOMBRE }).ToList();
+
+                return filas.Select(f => new Negocio.DTOs.AbonoVentaCreditoDTO { Id = f.ID, Fecha = f.FECHA, Importe = f.IMPORTE, Usuario = f.NOMBRE ?? string.Empty }).ToList();
             }
         }
 
