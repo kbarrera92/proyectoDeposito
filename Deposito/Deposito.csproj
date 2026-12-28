@@ -387,6 +387,12 @@
     <Compile Include="frmVerAbonos.Designer.cs">
       <DependentUpon>frmVerAbonos.cs</DependentUpon>
     </Compile>
+    <Compile Include="frmDetalleAbonosCxP.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="frmDetalleAbonosCxP.Designer.cs">
+      <DependentUpon>frmDetalleAbonosCxP.cs</DependentUpon>
+    </Compile>
     <Compile Include="frmVerAbonosCxP.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -639,6 +645,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="frmVerAbonos.resx">
       <DependentUpon>frmVerAbonos.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="frmDetalleAbonosCxP.resx">
+      <DependentUpon>frmDetalleAbonosCxP.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="frmVerAbonosCxP.resx">
       <DependentUpon>frmVerAbonosCxP.cs</DependentUpon>

@@ -62,6 +62,7 @@
             this.txtefectivo = new System.Windows.Forms.TextBox();
             this.panel8 = new System.Windows.Forms.Panel();
             this.lblabonoscxp = new System.Windows.Forms.Label();
+            this.lnkDetalleAbonosCxp = new System.Windows.Forms.LinkLabel();
             this.label16 = new System.Windows.Forms.Label();
             this.panel7 = new System.Windows.Forms.Panel();
             this.button2 = new System.Windows.Forms.Button();
@@ -466,6 +467,7 @@
             // 
             this.panel8.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(248)))), ((int)(((byte)(250)))), ((int)(((byte)(252)))));
             this.panel8.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.panel8.Controls.Add(this.lnkDetalleAbonosCxp);
             this.panel8.Controls.Add(this.lblabonoscxp);
             this.panel8.Controls.Add(this.label16);
             this.panel8.Location = new System.Drawing.Point(339, 234);
@@ -473,8 +475,23 @@
             this.panel8.Size = new System.Drawing.Size(315, 65);
             this.panel8.TabIndex = 9;
             // 
+            // lnkDetalleAbonosCxp
+            //
+            this.lnkDetalleAbonosCxp.ActiveLinkColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(111)))), ((int)(((byte)(98)))));
+            this.lnkDetalleAbonosCxp.AutoSize = true;
+            this.lnkDetalleAbonosCxp.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lnkDetalleAbonosCxp.LinkBehavior = System.Windows.Forms.LinkBehavior.HoverUnderline;
+            this.lnkDetalleAbonosCxp.LinkColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(111)))), ((int)(((byte)(98)))));
+            this.lnkDetalleAbonosCxp.Location = new System.Drawing.Point(236, 8);
+            this.lnkDetalleAbonosCxp.Name = "lnkDetalleAbonosCxp";
+            this.lnkDetalleAbonosCxp.Size = new System.Drawing.Size(65, 13);
+            this.lnkDetalleAbonosCxp.TabIndex = 4;
+            this.lnkDetalleAbonosCxp.TabStop = true;
+            this.lnkDetalleAbonosCxp.Text = "Ver detalle";
+            this.lnkDetalleAbonosCxp.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.lnkDetalleAbonosCxp_LinkClicked);
+            //
             // lblabonoscxp
-            // 
+            //
             this.lblabonoscxp.AutoSize = true;
             this.lblabonoscxp.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblabonoscxp.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(185)))), ((int)(((byte)(28)))), ((int)(((byte)(28)))));
@@ -639,6 +656,7 @@
         private System.Windows.Forms.Panel panel4;
         private System.Windows.Forms.Panel panel8;
         private System.Windows.Forms.Label lblabonoscxp;
+        private System.Windows.Forms.LinkLabel lnkDetalleAbonosCxp;
         private System.Windows.Forms.Label label16;
         private System.Windows.Forms.Panel panel7;
         private System.Windows.Forms.Button button2;

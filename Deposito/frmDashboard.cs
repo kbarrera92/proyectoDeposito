@@ -10,6 +10,10 @@ namespace Deposito
 {
     public partial class frmDashboard : Form
     {
+        // Rango del total mostrado en la tarjeta ABONOS CXP (para el detalle)
+        private DateTime _iniConsulta = DateTime.Today;
+        private DateTime _finConsulta = DateTime.Today;
+
         public frmDashboard()
         {
             InitializeComponent();
@@ -17,6 +21,8 @@ namespace Deposito
 
         private void frmDashboard_Load(object sender, EventArgs e)
         {
+            _iniConsulta = DateTime.Today;
+            _finConsulta = DateTime.Today;
             lbltotalventas.Text = string.Format("Q {0:N2}", Negocio.Bs_Venta.gettotalhoy(DateTime.Today.Date));
             lbltotalautoventa.Text = string.Format("Q {0:N2}", Negocio.Bs_Autoventa.gettotalhoy(DateTime.Today.Date));
             lbltotalpedido.Text = string.Format("Q {0:N2}", Negocio.Bs_Pedido.gettotalhoy(DateTime.Today.Date));
@@ -37,6 +43,8 @@ namespace Deposito
 
         private void button1_Click(object sender, EventArgs e)
         {
+            _iniConsulta = dateTimePicker1.Value.Date;
+            _finConsulta = dateTimePicker2.Value.Date;
             lbltotalventas.Text = string.Format("Q {0:N2}", Negocio.Bs_Venta.gettotalxfechas(dateTimePicker1.Value.Date, dateTimePicker2.Value.Date));
             lbltotalautoventa.Text = string.Format("Q {0:N2}", Negocio.Bs_Autoventa.gettotalxfechas(dateTimePicker1.Value.Date, dateTimePicker2.Value.Date));
             lbltotalpedido.Text = string.Format("Q {0:N2}", Negocio.Bs_Pedido.gettotalxfechas(dateTimePicker1.Value.Date, dateTimePicker2.Value.Date));
@@ -53,8 +61,19 @@ namespace Deposito
                 + Negocio.Bs_Venta.gettotalventascreditopagadasxfecha(dateTimePicker1.Value.Date, dateTimePicker2.Value.Date));
         }
 
+        private void lnkDetalleAbonosCxp_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
+        {
+            using (var frm = new frmDetalleAbonosCxP(_iniConsulta, _finConsulta))
+            {
+                frm.ShowDialog(this);
+            }
+        }
+
         private void button2_Click(object sender, EventArgs e)
         {
+            _iniConsulta = DateTime.Today;
+            _finConsulta = DateTime.Today;
+
             lbltotalventas.Text = string.Format("Q {0:N2}", Negocio.Bs_Venta.gettotalhoy(DateTime.Today.Date));
             lbltotalautoventa.Text = string.Format("Q {0:N2}", Negocio.Bs_Autoventa.gettotalhoy(DateTime.Today.Date));
             lbltotalpedido.Text = string.Format("Q {0:N2}", Negocio.Bs_Pedido.gettotalhoy(DateTime.Today.Date));

@@ -68,6 +68,7 @@
     <Compile Include="Bs_Utilidad.cs" />
     <Compile Include="Bs_Venta.cs" />
     <Compile Include="DTOs\AbonoImpresion.cs" />
+    <Compile Include="DTOs\AbonoCxpDTO.cs" />
     <Compile Include="DTOs\CuentaPagarDTO.cs" />
     <Compile Include="DTOs\VentaCreditoDTO.cs" />
     <Compile Include="DTOs\ProductoStockBajoDTO.cs" />
